@@ -6,7 +6,7 @@
 |---|---|---|---|
 | `codesnap.exe` | 23.6 MB | **代码截图工具**（codesnap），配合 nvim 的 codesnap 插件把代码片段生成美观图片 | 仅用代码截图功能时需要 |
 | `ConsolePauser.exe` | 171 KB | 旧版"一键编译运行"（autorun）使用的**程序结束按任意键退出**辅助程序 | ❌ 已被新版 F5 内置暂停取代（不再被配置引用，备用） |
-| `kd.exe` | 12.3 MB | 独立小工具（用途待补充确认） | 按需 |
+| `kd.exe` | 12.3 MB | **查单词 / 翻译**小工具 | 按需 |
 | `libsqlite3.dll` | 3.2 MB | **SQLite 动态链接库**，供依赖 sqlite 的程序使用（如 Trans 翻译插件的 sqlite 后端） | 翻译插件依赖 sqlite 时需要 |
 | `lolcat.exe` | 38.3 MB | **终端彩虹文字输出**工具；PowerShell 配置里 `cat` 别名可指向它（彩色输出） | 可选（美化用） |
 

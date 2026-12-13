@@ -28,8 +28,7 @@
 | `vscconfig/` | VSCode 键位与设置（非本配置必需） |
 | `linuxConfig/` | Linux 环境相关配置（供 Linux 用户参考，与 Windows 指南无关） |
 | `assets/` | 历史截图（旧版 README 配图，暂存） |
-| `lldb和gdb快速使用.md` | lldb / gdb 调试命令速查 |
-| `小记.md` | 随笔记录 |
+| `docs/` | 归档文档（`lldb和gdb快速使用.md` 调试命令速查、`小记.md` 随笔） |
 
 ---
 
