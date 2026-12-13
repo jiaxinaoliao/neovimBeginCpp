@@ -216,10 +216,30 @@ lazy.setup({
             cmd = { "DiffviewOpen", "DiffviewClose", "DiffviewToggle", "DiffviewFileHistory" },
         },
         ---------------------------dap调试--------------
-        "mfussenegger/nvim-dap",
-        "rcarriga/nvim-dap-ui",
-        "theHamsta/nvim-dap-virtual-text",
-        "nvim-neotest/nvim-nio",
+        -- 懒加载：首次按调试键时加载，节省启动时间（其余加载项不动）
+        {
+            "mfussenegger/nvim-dap",
+            keys = {
+                "<S-F5>",
+                "<C-F5>",
+                "<F6>",
+                "<S-F6>",
+                "<F7>",
+                "<S-F7>",
+                "<F10>",
+                "<S-F10>",
+                "<F12>",
+                "<S-F12>",
+            },
+            dependencies = {
+                "rcarriga/nvim-dap-ui",
+                "theHamsta/nvim-dap-virtual-text",
+                "nvim-neotest/nvim-nio",
+            },
+            config = function()
+                require("dap.nvim-dap")
+            end,
+        },
         {
             "JuanZoran/Trans.nvim",
             build = function()

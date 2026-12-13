@@ -85,6 +85,9 @@ vim.opt.clipboard = "unnamedplus"
 if vim.fn.has("win32") == 1 and vim.fn.executable("win32yank") ~= 1 then
     vim.notify("未检测到 win32yank，系统剪贴板不可用（scoop install win32yank）", vim.log.levels.WARN)
 end
+-- 使用正斜杠路径：nvim-treesitter 等插件经 shell 执行命令时会把 / 转回 \，
+-- 若为 false，cmd.exe 会把 D:/CppApp 里的 /C 误当开关导致 TSUpdate(Sync) 报错
+vim.opt.shellslash = true
 -- 自动跳转文件目录
 vim.opt.autochdir = true
 vim.opt.nrformats = "bin,hex,alpha"
