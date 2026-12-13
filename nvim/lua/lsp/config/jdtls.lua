@@ -1,19 +1,7 @@
 local common = require("lsp.common-config")
 
 local path_sep = package.config:sub(1, 1)
-local jdtls_server_path = "D:"
-    .. path_sep
-    .. "CppApp"
-    .. path_sep
-    .. "neovim"
-    .. path_sep
-    .. "nvim-data"
-    .. path_sep
-    .. "mason"
-    .. path_sep
-    .. "packages"
-    .. path_sep
-    .. "jdtls"
+local jdtls_server_path = vim.fn.stdpath("data") .. path_sep .. "mason" .. path_sep .. "packages" .. path_sep .. "jdtls"
 
 local is_windows = vim.fn.has("win32") == 1
 local os_config = is_windows and "win" or "linux"
