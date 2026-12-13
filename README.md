@@ -23,7 +23,7 @@
 | `个人按键说明.md` | 完整按键速查表 |
 | `字体/` | Nerd Font 字体文件（推荐 ComicShannsMono） |
 | `wt+pwsh配置文件/` | Windows Terminal / PowerShell / starship / lazygit / leetgo 配置模板 |
-| `小工具/` | 配套小工具（codesnap、lolcat 等，说明见 `小工具/README.md`；过时的 ConsolePauser 在 `小工具/归档/`） |
+| `小工具/` | 配套小工具（codesnap、lolcat 等，说明见 `小工具/README.md`） |
 | `clang-format配置说明/` | clang-format 规则参考文档（生效配置在 `nvim/.clang-format`） |
 | `vscconfig/` | VSCode 键位与设置（非本配置必需） |
 | `linuxConfig/` | Linux 环境相关配置（供 Linux 用户参考，与 Windows 指南无关） |
