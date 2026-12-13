@@ -44,7 +44,8 @@ formatter.setup({
             function()
                 return {
                     exe = "black",
-                    args = {},
+                    args = { "-" },
+                    stdin = true,
                 }
             end,
         },
@@ -70,14 +71,3 @@ formatter.setup({
         },
     },
 })
-
--- format on save
--- vim.api.nvim_exec(
--- 	[[
--- augroup FormatAutogroup
---   autocmd!
---   autocmd BufWritePost *.c,*.cpp,*.lua FormatWrite
--- augroup END
--- ]],
--- 	true
--- )

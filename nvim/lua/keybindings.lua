@@ -38,8 +38,6 @@ map("n", "<C-k>", "5k", opt)
 map("v", "<C-j>", "5j", opt)
 map("v", "<C-k>", "5k", opt)
 -- ctrl u / ctrl + d  只移动10行，默认移动半屏
-map('n', '<C-u>', '10k', opt)
-map('n', '<C-d>', '10j', opt)
 
 -- magic search
 map("n", "?", "/\\v", { noremap = true, silent = false })
@@ -49,17 +47,15 @@ map("v", "?", "/\\v", { noremap = true, silent = false })
 map("v", "<", "<gv", opt)
 map("v", ">", ">gv", opt)
 -- 上下移动选中文本
-map("v", "J", ":move '>+1<CR>gv-gv", opt)
-map("v", "K", ":move '<-2<CR>gv-gv", opt)
+map("v", "J", ":move '>+1<CR>gv=gv", opt)
+map("v", "K", ":move '<-2<CR>gv=gv", opt)
 
 -- 在visual mode 里粘贴不要复制
 map("v", "p", '"_dP', opt)
 
 -- 退出
 map("n", "w", "<cmd>w<CR>", opt)
-map("n", "wq", "<cmd>wq<CR>", opt)
 map("n", "<leader>q", "<cmd>q<CR>", opt)
---map('n', "<leader>qq", ":qa!<CR>", opt)
 map("i", "jj", "<ESC>", opt)
 
 -- insert 模式下，跳到行首行尾
@@ -111,14 +107,14 @@ map("n", "stv", ":vsp | terminal pwsh -nologo<CR>", opt)
 map("n", "ss", ":terminal pwsh -nologo<CR>", opt)
 -- Esc 回 Normal 模式
 map("t", "jj", "<C-\\><C-n>", opt)
-map("t", "<C-h>", [[ <C-\><C-N><C-w>h ]], opt)
-map("t", "<C-j>", [[ <C-\><C-N><C-w>j ]], opt)
-map("t", "<C-k>", [[ <C-\><C-N><C-w>k ]], opt)
-map("t", "<C-l>", [[ <C-\><C-N><C-w>l ]], opt)
-map("t", "<leader>h", [[ <C-\><C-N><C-w>h ]], opt)
-map("t", "<leader>j", [[ <C-\><C-N><C-w>j ]], opt)
-map("t", "<leader>k", [[ <C-\><C-N><C-w>k ]], opt)
-map("t", "<leader>l", [[ <C-\><C-N><C-w>l ]], opt)
+map("t", "<C-h>", [[<C-\><C-N><C-w>h]], opt)
+map("t", "<C-j>", [[<C-\><C-N><C-w>j]], opt)
+map("t", "<C-k>", [[<C-\><C-N><C-w>k]], opt)
+map("t", "<C-l>", [[<C-\><C-N><C-w>l]], opt)
+map("t", "<leader>h", [[<C-\><C-N><C-w>h]], opt)
+map("t", "<leader>j", [[<C-\><C-N><C-w>j]], opt)
+map("t", "<leader>k", [[<C-\><C-N><C-w>k]], opt)
+map("t", "<leader>l", [[<C-\><C-N><C-w>l]], opt)
 
 map("n", "tbn", "<cmd>tabnew<CR>", opt)
 map("n", "tbx", "<cmd>tabnext<CR>", opt)
@@ -129,15 +125,10 @@ local pluginKeys = {}
 -- treesitter 折叠
 map("n", "zz", ":foldclose<CR>", opt)
 map("n", "Z", ":foldopen<CR>", opt)
---markdown
-map("n", "<leader>mb", ":MarkdownPreview<CR>", opt)
-map("n", "<leader>me", ":MarkdownPreviewStop<CR>", opt)
 -- 跳转
 map("n", "<leader>w", ":HopWord<CR>", opt)
 -- nvim-tree
 map("n", "<A-m>", ":NvimTreeToggle<CR>", opt)
--- 列表快捷键
--- nvim-tree的已经放在plugin-config\nvim-tree.lua里面了
 -- 左右Tab切换
 map("n", "<A-h>", ":BufferLineCyclePrev<CR>", opt)
 map("n", "<A-l>", ":BufferLineCycleNext<CR>", opt)
@@ -172,7 +163,6 @@ pluginKeys.telescopeList = {
         ["<Down>"] = "cycle_history_next",
         ["<Up>"] = "cycle_history_prev",
         -- 关闭窗口
-        -- ["<esc>"] = actions.close,
         ["<C-c>"] = "close",
         -- 预览窗口上下滚动
         ["<C-u>"] = "preview_scrolling_up",
@@ -181,54 +171,47 @@ pluginKeys.telescopeList = {
 }
 
 -- 代码注释插件
--- see ./lua/plugin-config/comment.lua
 pluginKeys.comment = {
     -- Normal 模式快捷键
     toggler = {
-        line = "gcc",  -- 行注释
+        line = "gcc", -- 行注释
         block = "gbc", -- 块注释
     },
     -- Visual 模式
     opleader = {
         line = "gc",
-        bock = "gb",
+        block = "gb",
     },
 }
 -- ctrl + /
-map("n", "<C-_>", "gcc", { noremap = false })
-map("v", "<C-_>", "gcc", { noremap = false })
+map("n", "<C-/>", "gcc", { noremap = false })
+map("v", "<C-/>", "gc", { noremap = false })
 
 -- ctrl + s 格式化
 map("n", "<C-s>", ":w<CR>:Format<CR>:w<CR>", opt)
 
---- chatgpt  neoai.nvim
-map("n", "<leader>a", ":CodeCompanionChat<CR>", opt)
-map("n", "<leader>i", ":CodeCompanion<CR>", opt)
-map("v", "<leader>i", ":CodeCompanion<CR>", opt)
-
 -- ctrl + g 纯净模式
 -- leader + gg 选中纯净模式
--- map("n", "<leader>h", "<cmd>TZMinimalist<CR>", opt)
--- map("v", "<leader>h", "<cmd>TZNarrow<CR>", opt)
 
--- 细胞cam 游戏cha
 map("n", "cam", ":CellularAutomaton make_it_rain<CR>", opt)
 map("n", "cag", ":CellularAutomaton game_of_life<CR>", opt)
 
 -- lsp 回调函数快捷键设置
 pluginKeys.mapLSP = function(mapbuf)
-    mapbuf("n", "<leader>s", "<cmd>lua vim.lsp.buf.format {async = true}<CR>", opt)
-    mapbuf("n", "<leader>cm", "<cmd>Lspsaga rename<CR>", opt)
-    mapbuf("n", "<leader>ca", "<cmd>Lspsaga code_action<CR>", opt)
-    mapbuf("n", "gd", "<cmd>Lspsaga goto_definition<CR>", opt)
-    -- mapbuf("n", "gD", "<cmd>Lspsaga peek_definition<CR>", opt)
-    mapbuf("n", "gt", "<cmd>Lspsaga peek_definition<CR>", opt)
-    mapbuf("n", "gh", "<cmd>Lspsaga hover_doc<cr>", opt)
-    mapbuf("n", "gr", "<cmd>Lspsaga lsp_finder<CR>", opt)
-    mapbuf("n", "gp", "<cmd>Lspsaga show_line_diagnostics<CR>", opt)
-    mapbuf("n", "gj", "<cmd>Lspsaga diagnostic_jump_next<CR>", opt)
-    mapbuf("n", "gk", "<cmd>Lspsaga diagnostic_jump_prev<CR>", opt)
-    mapbuf("n", "<F8>", "<cmd>Lspsaga outline<CR>", opt)
+    local function bind(lhs, rhs, desc)
+        mapbuf("n", lhs, rhs, vim.tbl_extend("force", { desc = desc }, opt))
+    end
+    bind("<leader>s", "<cmd>lua vim.lsp.buf.format {async = true}<CR>", "格式化")
+    bind("<leader>cm", "<cmd>Lspsaga rename<CR>", "重命名")
+    bind("<leader>ca", "<cmd>Lspsaga code_action<CR>", "代码操作")
+    bind("gd", "<cmd>Lspsaga goto_definition<CR>", "跳转到定义")
+    bind("gt", "<cmd>Lspsaga peek_definition<CR>", "预览定义")
+    bind("gh", "<cmd>Lspsaga hover_doc<cr>", "悬停文档")
+    bind("gr", "<cmd>Lspsaga lsp_finder<CR>", "查找引用")
+    bind("gp", "<cmd>Lspsaga show_line_diagnostics<CR>", "显示当前行诊断")
+    bind("gj", "<cmd>Lspsaga diagnostic_jump_next<CR>", "下一个诊断")
+    bind("gk", "<cmd>Lspsaga diagnostic_jump_prev<CR>", "上一个诊断")
+    bind("<F8>", "<cmd>Lspsaga outline<CR>", "大纲")
 end
 
 -- nvim-dap
@@ -238,12 +221,12 @@ pluginKeys.mapDAP = function()
         "n",
         "<S-F5>",
         ":lua require'dap'.terminate()<CR>"
-        .. ":lua require'dap'.disconnect()<CR>"
-        .. ":lua require'dap'.close()<CR>"
-        .. ":lua require'dap.repl'.close()<CR>"
-        .. ":lua require'dapui'.close()<CR>"
-        .. ":lua require('dap').clear_breakpoints()<CR>"
-        .. "<C-w>o<CR>",
+            .. ":lua require'dap'.disconnect()<CR>"
+            .. ":lua require'dap'.close()<CR>"
+            .. ":lua require'dap.repl'.close()<CR>"
+            .. ":lua require'dapui'.close()<CR>"
+            .. ":lua require('dap').clear_breakpoints()<CR>"
+            .. "<C-w>o",
         opt
     )
     -- 开始/继续
@@ -286,13 +269,10 @@ pluginKeys.cmp = function(cmp)
             c = cmp.mapping.close(),
         }),
         -- 确认
-        -- Accept currently selected item. If none selected, `select` first item.
-        -- Set `select` to `false` to only confirm explicitly selected items.
         ["<CR>"] = cmp.mapping.confirm({
             select = true,
             behavior = cmp.ConfirmBehavior.Replace,
         }),
-        -- ['<C-y>'] = cmp.config.disable, -- Specify `cmp.config.disable` if you want to remove the default `<C-y>` mapping.
         -- 如果窗口内容太多，可以滚动
         ["<C-u>"] = cmp.mapping(cmp.mapping.scroll_docs(-4), { "i", "c" }),
         ["<C-d>"] = cmp.mapping(cmp.mapping.scroll_docs(4), { "i", "c" }),
@@ -319,11 +299,6 @@ pluginKeys.cmp = function(cmp)
     }
 end
 
-------一键运行
--- map('n', '<F4>', ':!g++ *.cpp<CR>', opt)
--- map('n', '<C-F4>', ':!g++ -g *.cpp<CR>', opt)
--- map('n', '<F5>', ':!a.exe<CR>', opt)
-
 -- 自定义 toggleterm 3个不同类型的命令行窗口
 -- <leader>tt 浮动
 -- <leader>tb 右侧
@@ -335,7 +310,6 @@ pluginKeys.mapToggleTerm = function(toggleterm)
     vim.keymap.set({ "n", "t" }, "tb", toggleterm.toggleB)
     vim.keymap.set({ "n", "t" }, "tc", toggleterm.toggleC)
     vim.keymap.set({ "n", "t" }, "tg", toggleterm.toggleG)
-    -- vim.keymap.set({ 'n', 't' }, '<F5>', toggleterm.toggleE)
 end
 
 -- gitsigns查看更改记录
@@ -357,7 +331,7 @@ pluginKeys.gitsigns_on_attach = function(bufnr)
             gs.next_hunk()
         end)
         return "<Ignore>"
-    end, { expr = true })
+    end, { expr = true, desc = "下一个改动块" })
 
     map("n", "<leader>gk", function()
         if vim.wo.diff then
@@ -367,26 +341,26 @@ pluginKeys.gitsigns_on_attach = function(bufnr)
             gs.prev_hunk()
         end)
         return "<Ignore>"
-    end, { expr = true })
+    end, { expr = true, desc = "上一个改动块" })
 
-    map({ "n", "v" }, "<leader>gs", ":Gitsigns stage_hunk<CR>")
-    map("n", "<leader>gS", gs.stage_buffer)
-    map("n", "<leader>gu", gs.undo_stage_hunk)
-    map({ "n", "v" }, "<leader>gr", ":Gitsigns reset_hunk<CR>")
-    map("n", "<leader>gR", gs.reset_buffer)
-    map("n", "<leader>gp", gs.preview_hunk)
+    map({ "n", "v" }, "<leader>gs", ":Gitsigns stage_hunk<CR>", { desc = "暂存改动块" })
+    map("n", "<leader>gS", gs.stage_buffer, { desc = "暂存整个缓冲区" })
+    map("n", "<leader>gu", gs.undo_stage_hunk, { desc = "取消暂存" })
+    map({ "n", "v" }, "<leader>gr", ":Gitsigns reset_hunk<CR>", { desc = "重置改动块" })
+    map("n", "<leader>gR", gs.reset_buffer, { desc = "重置缓冲区" })
+    map("n", "<leader>gp", gs.preview_hunk, { desc = "预览改动" })
     map("n", "<leader>gb", function()
         gs.blame_line({ full = true })
-    end)
-    map("n", "<leader>gd", gs.diffthis)
+    end, { desc = "行归属" })
+    map("n", "<leader>gd", gs.diffthis, { desc = "查看差异" })
     map("n", "<leader>gD", function()
         gs.diffthis("~")
-    end)
+    end, { desc = "对比 ~ 版本" })
     -- toggle
-    map("n", "<leader>gtd", gs.toggle_deleted)
-    map("n", "<leader>gtb", gs.toggle_current_line_blame)
+    map("n", "<leader>gtd", gs.toggle_deleted, { desc = "切换显示删除行" })
+    map("n", "<leader>gtb", gs.toggle_current_line_blame, { desc = "切换行归属" })
     -- Text object
-    map({ "o", "x" }, "ig", ":<C-U>Gitsigns select_hunk<CR>")
+    map({ "o", "x" }, "ig", ":<C-U>Gitsigns select_hunk<CR>", { desc = "选中改动块" })
 end
 
 return pluginKeys

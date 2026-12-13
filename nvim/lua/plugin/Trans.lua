@@ -14,7 +14,6 @@ Trans.setup({
     -- },
     opts = {
         -- dir_path = vim.fn.stdpath("data") .. "/dict/",
-        event = "VeryLazy",
         frontend = {
             hover = {
                 keymaps = {

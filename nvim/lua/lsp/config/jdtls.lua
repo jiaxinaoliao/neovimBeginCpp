@@ -1,6 +1,5 @@
 local common = require("lsp.common-config")
 
--- 使用平台正确的路径分隔符
 local path_sep = package.config:sub(1, 1)
 local jdtls_server_path = "D:"
     .. path_sep
@@ -16,41 +15,28 @@ local jdtls_server_path = "D:"
     .. path_sep
     .. "jdtls"
 
--- 更可靠的操作系统检测
 local is_windows = vim.fn.has("win32") == 1
 local os_config = is_windows and "win" or "linux"
 
--- 改进 Java 路径检测
--- local java_cmd = vim.fn.exepath("java") or "java"
-local java_cmd = "D:\\ScoopApp\\Scoop\\apps\\openjdk21\\current\\bin\\java.EXE"
+local java_cmd = vim.fn.exepath("java") or "java"
 
--- 查找启动器 jar - 使用平台特定的启动器
-local launcher_pattern
-if is_windows then
-    launcher_pattern = jdtls_server_path .. path_sep .. "plugins" .. path_sep .. "org.eclipse.equinox.launcher.win32.win32.x86_64_*.jar"
-else
-    launcher_pattern = jdtls_server_path .. path_sep .. "plugins" .. path_sep .. "org.eclipse.equinox.launcher_*.jar"
-end
+local launcher_pattern = jdtls_server_path .. path_sep .. "plugins" .. path_sep .. "org.eclipse.equinox.launcher_*.jar"
 
 local launcher_jar = vim.fn.glob(launcher_pattern)
 if launcher_jar == "" then
-    -- 尝试使用正斜杠作为备选
     local alt_pattern = launcher_pattern:gsub("\\", "/")
     launcher_jar = vim.fn.glob(alt_pattern)
     if launcher_jar == "" then
         vim.notify(
-            "找不到 jdtls 启动器 jar，请检查路径。模式: "
-            .. launcher_pattern,
+            "找不到 jdtls 启动器 jar，请检查路径。模式: " .. launcher_pattern,
             vim.log.levels.ERROR
         )
         return {} -- 返回空表，避免无效配置
     end
 end
 
--- 内存配置可调整
 local jvm_memory = "-Xmx" .. (vim.env.JDTLS_MEMORY or "1g")
 
--- 在 Windows 上，Java 的 -D 参数需要特殊处理
 local function java_arg(arg)
     if is_windows and arg:match("^-D") then
         return arg

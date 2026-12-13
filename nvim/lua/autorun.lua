@@ -1,258 +1,153 @@
-vim.api.nvim_create_autocmd("FileType", {
-    pattern = "cpp",
-    callback = function()
-        -- -fsanitize=address -fsanitize=undefined -D_GLIBCXX_DEBUG
-        vim.api.nvim_buf_set_keymap(
-            0,
-            "n",
-            "<Ca-l>",
-            -- "<ESC>:w<CR>:TermExec direction=float cmd=\"g++ *.cpp -I ./ -o %:t:r.exe ; ./%:t:r.exe\"<CR>",
-            -- '<ESC>:w<CR>:TermExec direction=float cmd="g++ %:t:r.cpp -o %:t:r.exe ; ./%:t:r.exe"<CR>',
-            '<ESC>:w<CR>:TermExec direction=float cmd="if (Get-Item ../include) {g++ -I ../include/ *.cpp -o %:t:r.exe ; clear ; ./%:t:r.exe} elseif(Get-Item ./include) {g++ -I ./include/ *.cpp -o %:t:r.exe ; clear ; ./%:t:r.exe} else {g++ *.cpp -o %:t:r.exe ; clear ; ./%:t:r.exe}"<CR>',
-            { silent = true, noremap = true }
-        )
-        vim.api.nvim_buf_set_keymap(
-            0,
-            "n",
-            "<F5>",
-            -- "<ESC>:w<CR>:TermExec direction=float cmd=\"g++ *.cpp -I ./ -o %:t:r.exe ; ./%:t:r.exe\"<CR>",
-            -- '<ESC>:w<CR>:TermExec direction=float cmd="g++ %:t:r.cpp -o %:t:r.exe ; ./%:t:r.exe"<CR>',
-            '<ESC>:w<CR>:!start pwsh -nol -c "if (Get-Item ../include) {g++ -I ../include/ *.cpp -o %:t:r.exe ; clear ; ConsolePauser ./%:t:r.exe} elseif(Get-Item ./include) {g++ -I ./include/ *.cpp -o %:t:r.exe ; clear ; ConsolePauser ./%:t:r.exe} else {g++ *.cpp -o %:t:r.exe ; clear ; ConsolePauser ./%:t:r.exe}"<CR>',
-            { silent = true, noremap = true }
-        )
-        vim.api.nvim_buf_set_keymap(
-            0,
-            "n",
-            "<F4>",
-            -- "<ESC>:w<CR>:!g++ *.cpp -I ./ -o %:t:r.exe<CR>",
-            '<ESC>:w<CR>:TermExec direction=float cmd="if (Get-Item ../include) {g++ -I ../include/ *.cpp -o %:t:r.exe ; exit} elseif(Get-Item ./include) {g++ -I ./include/ *.cpp -o %:t:r.exe ; exit} else {g++ *.cpp -o %:t:r.exe ; exit}"<CR>',
-            { silent = true, noremap = true }
-        )
-        vim.api.nvim_buf_set_keymap(
-            0,
-            "n",
-            "<C-F4>",
-            -- "<ESC>:w<CR>:!g++ -g *.cpp -I ./ -o %:t:r.exe<CR>",
-            '<ESC>:w<CR>:TermExec direction=float cmd="if (Get-Item ../include) {g++ -g -I ../include/ *.cpp -o %:t:r.exe ; exit} elseif(Get-Item ./include) {g++ -g -I ./include/ *.cpp -o %:t:r.exe ; exit} else {g++ -g *.cpp -o %:t:r.exe ; exit}"<CR>',
-            { silent = true, noremap = true }
-        )
-        vim.api.nvim_buf_set_keymap(
-            0,
-            "n",
-            "<S-F4>",
-            -- "<ESC>:w<CR>:!g++ -g *.cpp -I ./ -o %:t:r.exe<CR>",
-            '<ESC>:w<CR>:TermExec direction=float cmd="Get-Content a.txt | time ./%:t:r.exe > b.txt ; type b.txt"<CR>',
-            { silent = true, noremap = true }
-        )
-        vim.api.nvim_buf_set_keymap(
-            0,
-            "n",
-            "<CA-a>",
-            '<ESC>:w<CR>:TermExec direction=float cmd="$myCppClassName=Read-Host;New-Item .\\$myCppClassName.cpp;exit"<CR>',
-            { silent = true, noremap = true }
-        )
-        vim.api.nvim_buf_set_keymap(
-            0,
-            "n",
+-- 一键编译/运行快捷键（按 FileType 自动注册到当前 buffer）
+local group = vim.api.nvim_create_augroup("AutoRun", { clear = true })
+
+-- TermExec 浮动终端命令包装
+local function term(cmd)
+    return '<ESC>:w<CR>:TermExec direction=float cmd="' .. cmd .. '"<CR>'
+end
+
+-- 外部 pwsh 窗口命令包装（程序运行结束后按任意键关闭窗口）
+local function ext(cmd)
+    local pause =
+        " ; Write-Host '' ; Write-Host '按任意键退出...' -NoNewline ; $null = $Host.UI.RawUI.ReadKey('NoEcho,IncludeKeyDown')"
+    return '<ESC>:w<CR>:!start pwsh -nol -c "' .. cmd .. pause .. '"<CR>'
+end
+
+-- include 目录三分支（../include 优先，其次 ./include，否则无 -I）
+local function branches(no_inc, inc_up, inc_here)
+    return "if (Test-Path ../include) {"
+        .. inc_up
+        .. "} elseif(Test-Path ./include) {"
+        .. inc_here
+        .. "} else {"
+        .. no_inc
+        .. "}"
+end
+
+local function register(ft, keys)
+    vim.api.nvim_create_autocmd("FileType", {
+        group = group,
+        pattern = ft,
+        callback = function()
+            local buf = vim.api.nvim_get_current_buf()
+            local opts = { silent = true, noremap = true }
+            for _, k in ipairs(keys) do
+                vim.api.nvim_buf_set_keymap(buf, "n", k[1], k[2], opts)
+            end
+        end,
+    })
+end
+
+-- C++
+do
+    local run_up = "g++ -I ../include/ *.cpp -o %:t:r.exe ; clear ; ./%:t:r.exe"
+    local run_here = "g++ -I ./include/ *.cpp -o %:t:r.exe ; clear ; ./%:t:r.exe"
+    local run_no = "g++ *.cpp -o %:t:r.exe ; clear ; ./%:t:r.exe"
+    local build_up = "g++ -I ../include/ *.cpp -o %:t:r.exe ; exit"
+    local build_here = "g++ -I ./include/ *.cpp -o %:t:r.exe ; exit"
+    local build_no = "g++ *.cpp -o %:t:r.exe ; exit"
+    local dbg_up = "g++ -g -I ../include/ *.cpp -o %:t:r.exe ; exit"
+    local dbg_here = "g++ -g -I ./include/ *.cpp -o %:t:r.exe ; exit"
+    local dbg_no = "g++ -g *.cpp -o %:t:r.exe ; exit"
+
+    register("cpp", {
+        { "<Ca-l>", term(branches(run_no, run_up, run_here)) },
+        { "<F5>", ext(branches(run_no, run_up, run_here)) },
+        { "<F4>", term(branches(build_no, build_up, build_here)) },
+        { "<C-F4>", term(branches(dbg_no, dbg_up, dbg_here)) },
+        { "<S-F4>", term("Get-Content a.txt | time ./%:t:r.exe > b.txt ; type b.txt") },
+        { "<CA-a>", term("$myCppClassName=Read-Host;New-Item .\\$myCppClassName.cpp;exit") },
+        {
             "<CA-h>",
-            '<ESC>:w<CR>:TermExec direction=float cmd="$myCppClassName=Read-Host;if (Get-Item ../include) {cd ../include/;New-Item .\\$myCppClassName.h;cd ../src} elseif(Get-Item ./include) {cd ./include;New-Item .\\$myCppClassName.h;cd ..} else {New-Item .\\$myCppClassName.h};exit"<CR>',
-            { silent = true, noremap = true }
-        )
-        vim.api.nvim_buf_set_keymap(
-            0,
-            "n",
+            term(
+                "$myCppClassName=Read-Host;if (Test-Path ../include) {cd ../include/;New-Item .\\$myCppClassName.h;cd ../src} elseif(Test-Path ./include) {cd ./include;New-Item .\\$myCppClassName.h;cd ..} else {New-Item .\\$myCppClassName.h};exit"
+            ),
+        },
+        {
             "<CA-s>",
-            '<ESC>:w<CR>:TermExec direction=float cmd="$myCppClassName=Read-Host;if (Get-Item ../include) {New-Item .\\$myCppClassName.cpp;cd ../include/;New-Item .\\$myCppClassName.h;cd ../src} elseif(Get-Item ./include) {New-Item .\\$myCppClassName.cpp;cd ./include;New-Item .\\$myCppClassName.h;cd ..} else {New-Item .\\$myCppClassName.cpp,.\\$myCppClassName.h};exit"<CR>',
-            { silent = true, noremap = true }
-        )
-    end,
-})
-vim.api.nvim_create_autocmd("FileType", {
-    pattern = "c",
-    callback = function()
-        -- -fsanitize=address -fsanitize=undefined -D_GLIBCXX_DEBUG
-        vim.api.nvim_buf_set_keymap(
-            0,
-            "n",
-            "<Ca-l>",
-            -- "<ESC>:w<CR>:TermExec direction=float cmd=\"gcc *.c -I ./ -o %:t:r.exe ; ./%:t:r.exe\"<CR>",
-            -- '<ESC>:w<CR>:TermExec direction=float cmd="gcc %:t:r.c -o %:t:r.exe ; ./%:t:r.exe"<CR>',
-            '<ESC>:w<CR>:TermExec direction=float cmd="if (Get-Item ../include) {gcc -I ../include/ *.c -o %:t:r.exe ; clear ; ./%:t:r.exe} elseif(Get-Item ./include) {gcc -I ./include/ *.c -o %:t:r.exe ; clear ; ./%:t:r.exe} else {gcc *.c -o %:t:r.exe ; clear ; ./%:t:r.exe}"<CR>',
-            { silent = true, noremap = true }
-        )
-        vim.api.nvim_buf_set_keymap(
-            0,
-            "n",
-            "<F5>",
-            -- "<ESC>:w<CR>:TermExec direction=float cmd=\"g++ *.cpp -I ./ -o %:t:r.exe ; ./%:t:r.exe\"<CR>",
-            -- '<ESC>:w<CR>:TermExec direction=float cmd="g++ %:t:r.cpp -o %:t:r.exe ; ./%:t:r.exe"<CR>',
-            '<ESC>:w<CR>:!start pwsh -nol -c "if (Get-Item ../include) {gcc -I ../include/ *.c -o %:t:r.exe ; clear ; ConsolePauser ./%:t:r.exe} elseif(Get-Item ./include) {gcc -I ./include/ *.c -o %:t:r.exe ; clear ; ConsolePauser ./%:t:r.exe} else {gcc *.c -o %:t:r.exe ; clear ; ConsolePauser ./%:t:r.exe}"<CR>',
-            { silent = true, noremap = true }
-        )
-        vim.api.nvim_buf_set_keymap(
-            0,
-            "n",
-            "<F4>",
-            -- "<ESC>:w<CR>:!gcc *.c -I ./ -o %:t:r.exe<CR>",
-            -- "<ESC>:w<CR>:!gcc %:t:r.c -o %:t:r.exe<CR>",
-            '<ESC>:w<CR>:TermExec direction=float cmd="if (Get-Item ../include) {gcc -I ../include/ *.c -o %:t:r.exe ; exit} elseif(Get-Item ./include) {gcc -I ./include/ *.c -o %:t:r.exe ; exit} else {gcc *.c -o %:t:r.exe ; exit}"<CR>',
-            { silent = true, noremap = true }
-        )
-        vim.api.nvim_buf_set_keymap(
-            0,
-            "n",
-            "<C-F4>",
-            -- "<ESC>:w<CR>:!gcc -g *.c -I ./ -o %:t:r.exe<CR>",
-            -- "<ESC>:w<CR>:!gcc -g %:t:r.c -o %:t:r.exe<CR>",
-            '<ESC>:w<CR>:TermExec direction=float cmd="if (Get-Item ../include) {gcc -g -I ../include/ *.c -o %:t:r.exe ; exit} elseif(Get-Item ./include) {gcc -g -I ./include/ *.c -o %:t:r.exe ; exit} else {gcc -g *.c -o %:t:r.exe ; exit}"<CR>',
-            { silent = true, noremap = true }
-        )
-        vim.api.nvim_buf_set_keymap(
-            0,
-            "n",
-            "<CA-a>",
-            '<ESC>:w<CR>:TermExec direction=float cmd="$myCClassName=Read-Host;New-Item .\\$myCClassName.c;exit"<CR>',
-            { silent = true, noremap = true }
-        )
-        vim.api.nvim_buf_set_keymap(
-            0,
-            "n",
+            term(
+                "$myCppClassName=Read-Host;if (Test-Path ../include) {New-Item .\\$myCppClassName.cpp;cd ../include/;New-Item .\\$myCppClassName.h;cd ../src} elseif(Test-Path ./include) {New-Item .\\$myCppClassName.cpp;cd ./include;New-Item .\\$myCppClassName.h;cd ..} else {New-Item .\\$myCppClassName.cpp,.\\$myCppClassName.h};exit"
+            ),
+        },
+    })
+end
+
+-- C
+do
+    local run_up = "gcc -I ../include/ *.c -o %:t:r.exe ; clear ; ./%:t:r.exe"
+    local run_here = "gcc -I ./include/ *.c -o %:t:r.exe ; clear ; ./%:t:r.exe"
+    local run_no = "gcc *.c -o %:t:r.exe ; clear ; ./%:t:r.exe"
+    local build_up = "gcc -I ../include/ *.c -o %:t:r.exe ; exit"
+    local build_here = "gcc -I ./include/ *.c -o %:t:r.exe ; exit"
+    local build_no = "gcc *.c -o %:t:r.exe ; exit"
+    local dbg_up = "gcc -g -I ../include/ *.c -o %:t:r.exe ; exit"
+    local dbg_here = "gcc -g -I ./include/ *.c -o %:t:r.exe ; exit"
+    local dbg_no = "gcc -g *.c -o %:t:r.exe ; exit"
+
+    register("c", {
+        { "<Ca-l>", term(branches(run_no, run_up, run_here)) },
+        { "<F5>", ext(branches(run_no, run_up, run_here)) },
+        { "<F4>", term(branches(build_no, build_up, build_here)) },
+        { "<C-F4>", term(branches(dbg_no, dbg_up, dbg_here)) },
+        { "<CA-a>", term("$myCClassName=Read-Host;New-Item .\\$myCClassName.c;exit") },
+        {
             "<CA-h>",
-            '<ESC>:w<CR>:TermExec direction=float cmd="$myCClassName=Read-Host;if (Get-Item ../include) {cd ../include/;New-Item .\\$myCClassName.h;cd ../src} elseif(Get-Item ./include) {cd ./include;New-Item .\\$myCClassName.h;cd ..} else {New-Item .\\$myCClassName.h};exit"<CR>',
-            { silent = true, noremap = true }
-        )
-        vim.api.nvim_buf_set_keymap(
-            0,
-            "n",
+            term(
+                "$myCClassName=Read-Host;if (Test-Path ../include) {cd ../include/;New-Item .\\$myCClassName.h;cd ../src} elseif(Test-Path ./include) {cd ./include;New-Item .\\$myCClassName.h;cd ..} else {New-Item .\\$myCClassName.h};exit"
+            ),
+        },
+        {
             "<CA-c>",
-            '<ESC>:w<CR>:TermExec direction=float cmd="$myCClassName=Read-Host;if (Get-Item ../include) {New-Item .\\$myCClassName.c;cd ../include/;New-Item .\\$myCClassName.h;cd ../src} elseif(Get-Item ./include) {New-Item .\\$myCClassName.c;cd ./include;New-Item .\\$myCClassName.h;cd ..} else {New-Item .\\$myCClassName.c,.\\$myCClassName.h};exit"<CR>',
-            { silent = true, noremap = true }
-        )
-    end,
+            term(
+                "$myCClassName=Read-Host;if (Test-Path ../include) {New-Item .\\$myCClassName.c;cd ../include/;New-Item .\\$myCClassName.h;cd ../src} elseif(Test-Path ./include) {New-Item .\\$myCClassName.c;cd ./include;New-Item .\\$myCClassName.h;cd ..} else {New-Item .\\$myCClassName.c,.\\$myCClassName.h};exit"
+            ),
+        },
+    })
+end
+
+-- Python
+register("python", {
+    { "<Ca-l>", term("python %") },
+    { "<F5>", ext("python %") },
+    { "<CA-a>", term("$myPythonName=Read-Host;New-Item .\\$myPythonName.py;exit") },
 })
-vim.api.nvim_create_autocmd("FileType", {
-    pattern = "python",
-    callback = function()
-        vim.api.nvim_buf_set_keymap(
-            0,
-            "n",
-            "<Ca-l>",
-            '<ESC>:w<CR>:TermExec direction=float cmd="python %"<CR>',
-            { silent = true, noremap = true }
-        )
-        vim.api.nvim_buf_set_keymap(
-            0,
-            "n",
-            "<F5>",
-            '<ESC>:w<CR>:!start pwsh -nol -c "ConsolePauser "python %""<CR>',
-            { silent = true, noremap = true }
-        )
-        vim.api.nvim_buf_set_keymap(
-            0,
-            "n",
-            "<CA-a>",
-            '<ESC>:w<CR>:TermExec direction=float cmd="$myPythonName=Read-Host;New-Item .\\$myPythonName.py;exit"<CR>',
-            { silent = true, noremap = true }
-        )
-    end,
+
+-- Lua
+register("lua", {
+    { "<Ca-l>", term("lua %") },
+    { "<F5>", ext("lua %") },
 })
-vim.api.nvim_create_autocmd("FileType", {
-    pattern = "lua",
-    callback = function()
-        vim.api.nvim_buf_set_keymap(
-            0,
-            "n",
-            "<Ca-l>",
-            '<ESC>:w<CR>:TermExec direction=float cmd="lua %"<CR>',
-            { silent = true, noremap = true }
-        )
-        vim.api.nvim_buf_set_keymap(
-            0,
-            "n",
-            "<F5>",
-            '<ESC>:w<CR>:!start pwsh -nol -c "ConsolePauser "lua %""<CR>',
-            { silent = true, noremap = true }
-        )
-    end,
+
+-- Java
+register("java", {
+    { "<Ca-l>", term("javac %:t:r.java ; java %:t:r") },
+    { "<F5>", ext("javac %:t:r.java ; java %:t:r") },
+    { "<F4>", "<ESC>:w<CR>:!javac %:t:r.java<CR>" },
 })
-vim.api.nvim_create_autocmd("FileType", {
-    pattern = "java",
-    callback = function()
-        -- -fsanitize=address -fsanitize=undefined -D_GLIBCXX_DEBUG
-        vim.api.nvim_buf_set_keymap(
-            0,
-            "n",
-            "<Ca-l>",
-            '<ESC>:w<CR>:TermExec direction=float cmd="javac %:t:r.java ; java %:t:r"<CR>',
-            { silent = true, noremap = true }
-        )
-        vim.api.nvim_buf_set_keymap(
-            0,
-            "n",
-            "<F5>",
-            '<ESC>:w<CR>:!start pwsh -nol -c "javac %:t:r.java ; ConsolePauser "java %:t:r""<CR>',
-            { silent = true, noremap = true }
-        )
-        vim.api.nvim_buf_set_keymap(
-            0,
-            "n",
-            "<F4>",
-            "<ESC>:w<CR>:!javac %:t:r.java<CR>",
-            { silent = true, noremap = true }
-        )
-    end,
+
+-- Go
+register("go", {
+    { "<Ca-l>", term("go run %:t:r.go") },
+    { "<F5>", ext("go run %:t:r.go") },
+    { "<F4>", "<ESC>:w<CR>:!go build %:t:r.go<CR>" },
 })
-vim.api.nvim_create_autocmd("FileType", {
-    pattern = "go",
-    callback = function()
-        -- -fsanitize=address -fsanitize=undefined -D_GLIBCXX_DEBUG
-        vim.api.nvim_buf_set_keymap(
-            0,
-            "n",
-            "<Ca-l>",
-            '<ESC>:w<CR>:TermExec direction=float cmd="go run %:t:r.go"<CR>',
-            { silent = true, noremap = true }
-        )
-        vim.api.nvim_buf_set_keymap(
-            0,
-            "n",
-            "<F5>",
-            '<ESC>:w<CR>:!start pwsh -nol -c "ConsolePauser "go run %:t:r.go""<CR>',
-            { silent = true, noremap = true }
-        )
-        vim.api.nvim_buf_set_keymap(
-            0,
-            "n",
-            "<F4>",
-            "<ESC>:w<CR>:!go build %:t:r.go<CR>",
-            { silent = true, noremap = true }
-        )
-    end,
+
+-- Rust
+register("rust", {
+    { "<Ca-l>", term("rustc %:t:r.rs ; ./%:t:r.exe") },
+    { "<F5>", ext("rustc %:t:r.rs ; ./%:t:r.exe") },
+    { "<F4>", "<ESC>:w<CR>:!rustc %:t:r.rs<CR>" },
 })
-vim.api.nvim_create_autocmd("FileType", {
-    pattern = "rust",
-    callback = function()
-        -- -fsanitize=address -fsanitize=undefined -D_GLIBCXX_DEBUG
-        vim.api.nvim_buf_set_keymap(
-            0,
-            "n",
-            "<Ca-l>",
-            '<ESC>:w<CR>:TermExec direction=float cmd="rustc %:t:r.rs ; ./%:t:r.exe"<CR>',
-            { silent = true, noremap = true }
-        )
-        vim.api.nvim_buf_set_keymap(
-            0,
-            "n",
-            "<F5>",
-            '<ESC>:w<CR>:!start pwsh -nol -c "rustc %:t:r.rs ; ConsolePauser %:t:r.exe"<CR>',
-            { silent = true, noremap = true }
-        )
-        vim.api.nvim_buf_set_keymap(
-            0,
-            "n",
-            "<F4>",
-            "<ESC>:w<CR>:!rustc %:t:r.rs<CR>",
-            { silent = true, noremap = true }
-        )
-    end,
+
+-- C#（.NET 10 单文件运行，dotnet run 直接编译并运行）
+register("cs", {
+    { "<Ca-l>", term("dotnet run %") },
+    { "<F5>", ext("dotnet run %") },
+})
+
+-- 汇编（x86-64 GAS 语法，mingw gcc 汇编并链接，.asm / .s 均可）
+register("asm", {
+    { "<Ca-l>", term("gcc -x assembler % -o %:t:r.exe ; clear ; ./%:t:r.exe") },
+    { "<F5>", ext("gcc -x assembler % -o %:t:r.exe ; clear ; ./%:t:r.exe") },
+    { "<F4>", term("gcc -x assembler % -o %:t:r.exe ; exit") },
 })

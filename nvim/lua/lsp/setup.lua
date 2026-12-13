@@ -1,104 +1,100 @@
-local status, mason = pcall(require, "mason")
-if not status then
-    vim.notify("没有找到 mason")
-    return
-end
+local mason = require("mason")
+local mason_lspconfig = require("mason-lspconfig")
 
-local status, mason_config = pcall(require, "mason-lspconfig")
-if not status then
-    vim.notify("没有找到 mason-lspconfig")
-    return
-end
-
--- 对于 nvim-lspconfig 0.11+，使用新的 API
-local status, lspconfig = pcall(require, "lspconfig")
-if not status then
-    vim.notify("没有找到 lspconfig")
-    return
-end
-
--- 使用新 API (Neovim 0.11+)
-local use_new_api = true
-
-vim.diagnostic.config({
-    virtual_text = true,
-    update_in_insert = true,
+mason.setup({
+    ui = { border = "rounded" },
 })
 
-require("mason").setup({
-    ui = {
-        icons = {
-            package_installed = "✓",
-            package_pending = "➜",
-            package_uninstalled = "✗",
-        },
-    },
-})
-
-require("mason-lspconfig").setup({
-    -- 确保安装，根据需要填写, 手动安装
+mason_lspconfig.setup({
     ensure_installed = {
-        -- "jdtls",
-        -- "lua_ls",
-        -- "clangd",
-        -- "csharp_ls",
-        -- "cmake",
-        -- "ts_ls",
-        -- "tailwindcss",
-        -- "bashls",
-        -- "cssls",
-        -- "dockerls",
-        -- "emmet_ls",
-        -- "html",
-        -- "jsonls",
-        -- "pyright",
-        -- "yamlls",
-        -- "gopls",
+        "lua_ls",
+        "clangd",
+        "csharp_ls",
+        "pyright",
+        "bashls",
+        "html",
+        "cssls",
+        "emmet_ls",
+        "jsonls",
+        "ts_ls",
+        "rust_analyzer",
+        "yamlls",
+        "marksman",
+        "jdtls",
+        "cmake",
+        "gopls",
     },
+    automatic_installation = false,
 })
 
--- key 必须为下列网址列出的 server name，不可以随便写
--- https://github.com/williamboman/nvim-lsp-installer#available-lsps
+local lspconfig_configs = require("lspconfig.configs")
 local servers = {
-    lua_ls = require("lsp.config.lua"),
-    clangd = require("lsp.config.clangd"),
-    csharp_ls = require("lsp.config.csharp"),
-    pyright = require("lsp.config.pyright"),
+    asm_lsp = require("lsp.config.asm"),
     bashls = require("lsp.config.bash"),
-    html = require("lsp.config.html"),
-    cssls = require("lsp.config.css"),
-    emmet_ls = require("lsp.config.emmet"),
-    jsonls = require("lsp.config.json"),
-    ts_ls = require("lsp.config.ts"),
-    rust_analyzer = require("lsp.config.rust"),
-    yamlls = require("lsp.config.yamlls"),
-    marksman = require("lsp.config.markdown"),
-    jdtls = require("lsp.config.jdtls"),
+    clangd = require("lsp.config.clangd"),
     cmake = require("lsp.config.cmake"),
+    cssls = require("lsp.config.css"),
+    csharp_ls = require("lsp.config.csharp"),
+    emmet_ls = require("lsp.config.emmet"),
     gopls = require("lsp.config.gopls"),
+    html = require("lsp.config.html"),
+    jdtls = require("lsp.config.jdtls"),
+    jsonls = require("lsp.config.json"),
+    lua_ls = require("lsp.config.lua"),
+    marksman = require("lsp.config.markdown"),
+    pyright = require("lsp.config.pyright"),
+    rust_analyzer = require("lsp.config.rust"),
+    ts_ls = require("lsp.config.ts"),
+    yamlls = require("lsp.config.yamlls"),
 }
-
 for name, config in pairs(servers) do
-    if config ~= nil and type(config) == "table" then
-        if use_new_api then
-            -- 使用新 API (nvim 0.11+)
-            vim.lsp.config._configs[name] = config
-        else
-            -- 使用旧 API
-            lspconfig[name].setup(config)
-        end
+    local ok, config_def = pcall(require, "lspconfig.configs." .. name)
+    if ok and config_def then
+        lspconfig_configs[name] = config_def -- 触发 configs.__newindex，生成带 setup 的对象（与框架相同）
+        lspconfig_configs[name].setup(config)
     else
-        if use_new_api then
-            vim.lsp.config._configs[name] = {}
-        else
-            lspconfig[name].setup({})
-        end
+        vim.notify("[lsp] 找不到服务端配置: " .. name, vim.log.levels.WARN)
     end
 end
 
--- 对于新 API，需要调用 vim.lsp.enable 来启用配置的服务器
-if use_new_api then
-    vim.lsp.enable(vim.tbl_keys(servers))
-end
+vim.api.nvim_create_autocmd("LspAttach", {
+    callback = function(ev)
+        local client = vim.lsp.get_client_by_id(ev.data.client_id)
+        if not client then
+            return
+        end
+        local attached = vim.lsp.get_clients({ bufnr = ev.buf, name = client.name })
+        if #attached > 1 then
+            local keep = attached[1]
+            for _, c in ipairs(attached) do
+                if c.id < keep.id then
+                    keep = c
+                end
+            end
+            if client.id ~= keep.id then
+                vim.schedule(function()
+                    client:stop(true)
+                    vim.schedule(function()
+                        if vim.api.nvim_buf_is_valid(ev.buf) then
+                            vim.diagnostic.hide(nil, ev.buf)
+                            vim.diagnostic.show(nil, ev.buf)
+                        end
+                    end)
+                end)
+            end
+        end
+    end,
+})
+
+vim.api.nvim_create_autocmd("LspDetach", {
+    callback = function(ev)
+        vim.schedule(function()
+            if vim.api.nvim_buf_is_valid(ev.buf) then
+                vim.diagnostic.hide(nil, ev.buf)
+                vim.diagnostic.show(nil, ev.buf)
+            end
+        end)
+    end,
+})
 
 require("lsp.ui")

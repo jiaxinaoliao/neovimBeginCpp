@@ -5,6 +5,5 @@ if not status then
 end
 
 surround.setup({
-    event = "VeryLazy",
     mappings_style = "nvim-surround",
 })

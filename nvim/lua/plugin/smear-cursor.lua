@@ -1,25 +1,24 @@
-local status, sc = pcall(require, "smear-cursor")
+local status, sc = pcall(require, "smear_cursor")
 if not status then
     vim.notify("没有找到 smear-cursor")
     return
 end
 
-require("smear-cursor").setup({
-    event = "VeryLazy",
-    -- Smear cursor when switching buffers or windows.
+require("smear_cursor").setup({
     smear_between_buffers = true,
-    -- Smear cursor when moving within line or to neighbor lines.
-    -- Use `min_horizontal_distance_smear` and `min_vertical_distance_smear` for finer control
     smear_between_neighbor_lines = true,
 
-    -- Draw the smear in buffer space instead of screen space when scrolling
     scroll_buffer_space = true,
 
-    -- Set to `true` if your font supports legacy computing symbols (block unicode symbols).
-    -- Smears will blend better on all backgrounds.
     legacy_computing_symbols_support = false,
-    smear_insert_mode = true,
-    stiffness = 1,
-    trailing_stiffness = 1,
-    distance_stop_animating = 1,
+    -- 打字时不拖尾（输入更跟手、渲染开销更小）
+    smear_insert_mode = false,
+    -- 官方 "Faster smear" 轻量参数：动画短促、长距离直接跳
+    stiffness = 0.7,
+    trailing_stiffness = 0.5,
+    stiffness_insert_mode = 0.7,
+    trailing_stiffness_insert_mode = 0.7,
+    damping = 0.9,
+    damping_insert_mode = 0.95,
+    distance_stop_animating = 0.5,
 })

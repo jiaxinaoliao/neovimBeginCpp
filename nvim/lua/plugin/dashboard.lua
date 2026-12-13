@@ -7,9 +7,6 @@ end
 db.setup({
     theme = "doom",
     config = {
-        -- week_header = {
-        --   enable = true,
-        -- },
         footer = {
             "",
             "",
@@ -24,28 +21,13 @@ db.setup({
                 desc_hl = "string",
                 action = "Telescope find_files",
             },
-            -- {
-            --   icon = "  ",
-            --   desc = "Projects                            ",
-            --   action = "Telescope projects",
-            -- },
-            -- {
-            --   icon = "  ",
-            --   desc = "Recently files                      ",
-            --   action = "Telescope oldfiles",
-            -- },
             {
                 icon = "                      ",
                 icon_hl = "title",
                 desc = "Edit keybindings                    ",
                 desc_hl = "string",
-                action = "edit D:/CppApp/neovim/nvim/lua/keybindings.lua",
+                action = "edit " .. vim.fn.stdpath("config") .. "/lua/keybindings.lua",
             },
-            -- {
-            --   icon = "  ",
-            --   desc = "Edit Projects                       ",
-            --   action = "edit ~/.local/share/nvim/project_nvim/project_history",
-            -- },
             {
                 icon = "                      ",
                 icon_hl = "title",
@@ -53,23 +35,13 @@ db.setup({
                 desc_hl = "string",
                 action = "edit D:/UsersData/Documents/PowerShell/Microsoft.PowerShell_profile.ps1",
             },
-            -- {
-            --   icon = '            ',
-            --   desc = 'Change colorscheme                  ',
-            --   action = ':ColorScheme',
-            -- },
             {
                 icon = "                      ",
                 icon_hl = "title",
                 desc = "Edit init.lua                       ",
                 desc_hl = "string",
-                action = "edit D:/CppApp/neovim/nvim/init.lua",
+                action = "edit " .. vim.fn.stdpath("config") .. "/init.lua",
             },
-            -- {
-            --   icon = "  ",
-            --   desc = "Find text                           ",
-            --   action = "Telescopecope live_grep",
-            -- },
         },
 
         header = {
@@ -89,38 +61,3 @@ db.setup({
         },
     },
 })
-
--- db.custom_header = {
---     [[]],
---     [[███╗   ██╗███████╗██╗  ██╗███████╗███╗   ██╗]],
---     [[████╗  ██║██╔════╝██║  ██║██╔════╝████╗  ██║]],
---     [[██╔██╗ ██║███████╗███████║█████╗  ██╔██╗ ██║]],
---     [[██║╚██╗██║╚════██║██╔══██║██╔══╝  ██║╚██╗██║]],
---     [[██║ ╚████║███████║██║  ██║███████╗██║ ╚████║]],
---     [[╚═╝  ╚═══╝╚══════╝╚═╝  ╚═╝╚══════╝╚═╝  ╚═══╝]],
--- }
---
--- db.custom_header = {
---     [[]],
---     [[          ▀████▀▄▄              ▄█ ]],
---     [[            █▀    ▀▀▄▄▄▄▄    ▄▄▀▀█ ]],
---     [[    ▄        █          ▀▀▀▀▄  ▄▀  ]],
---     [[   ▄▀ ▀▄      ▀▄              ▀▄▀  ]],
---     [[  ▄▀    █     █▀   ▄█▀▄      ▄█    ]],
---     [[  ▀▄     ▀▄  █     ▀██▀     ██▄█   ]],
---     [[   ▀▄    ▄▀ █   ▄██▄   ▄  ▄  ▀▀ █  ]],
---     [[    █  ▄▀  █    ▀██▀    ▀▀ ▀▀  ▄▀  ]],
---     [[   █   █  █      ▄▄           ▄▀   ]],
--- }
---
--- db.custom_header = {
---     [[]],
---     [[ ███╗   ██╗███████╗ ██████╗ ██╗   ██╗██╗███╗   ███╗]],
---     [[ ████╗  ██║██╔════╝██╔═══██╗██║   ██║██║████╗ ████║]],
---     [[ ██╔██╗ ██║█████╗  ██║   ██║██║   ██║██║██╔████╔██║]],
---     [[ ██║╚██╗██║██╔══╝  ██║   ██║╚██╗ ██╔╝██║██║╚██╔╝██║]],
---     [[ ██║ ╚████║███████╗╚██████╔╝ ╚████╔╝ ██║██║ ╚═╝ ██║]],
---     [[ ╚═╝  ╚═══╝╚══════╝ ╚═════╝   ╚═══╝  ╚═╝╚═╝     ╚═╝]],
---     [[                                                   ]],
---     [[                [ version : 1.0.0 ]                ]],
--- }

@@ -15,12 +15,11 @@ gitsigns.setup({
         changedelete = { text = "D~" },
     },
     -- 显示图标
-    signcolumn = true, -- Toggle with `:Gitsigns toggle_signs`
+    signcolumn = false, -- git 符号不显示（signcolumn 已设为 number，行号位留给错误图标）
     -- 行数高亮
-    numhl = false,     -- Toggle with `:Gitsigns toggle_numhl`
-    linehl = false,    -- Toggle with `:Gitsigns toggle_linehl`
-    word_diff = true,  -- Toggle with `:Gitsigns toggle_word_diff`
-    keymaps = require("keybindings").gitsigns,
+    numhl = true, -- 改动的行号变黄，用颜色表达 git 信息
+    linehl = false, -- Toggle with `:Gitsigns toggle_linehl`
+    word_diff = true, -- Toggle with `:Gitsigns toggle_word_diff`
     watch_gitdir = {
         interval = 1000,
         follow_files = true,

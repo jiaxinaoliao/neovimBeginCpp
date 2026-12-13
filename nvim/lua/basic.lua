@@ -11,9 +11,8 @@ vim.wo.numberwidth = 1
 -- 高亮所在行
 vim.wo.cursorline = true
 -- 显示左侧图标指示列
-vim.wo.signcolumn = "yes"
+vim.wo.signcolumn = "number" -- 符号显示在行号位置（错误时行号被图标替换），不占单独一列
 -- 右侧参考线，超过表示代码太长了，考虑换行
---vim.wo.colorcolumn = "80"
 vim.opt.history = 200
 -- 缩进2个空格等于一个Tab
 vim.o.tabstop = 4
@@ -35,7 +34,6 @@ vim.opt.hlsearch = true
 vim.opt.incsearch = true
 -- 命令行高为2，提供足够的显示空间
 vim.opt.cmdheight = 0
--- vim.opt.laststatus = 0
 -- 当文件被外部程序修改时，自动加载
 vim.opt.autoread = true
 vim.bo.autoread = true
@@ -51,6 +49,11 @@ vim.opt.mouse = "a"
 vim.opt.backup = false
 vim.opt.writebackup = false
 vim.opt.swapfile = false
+-- 持久化撤销（swapfile/backup 已关闭，崩溃/断电后靠它恢复编辑内容）
+vim.opt.undofile = true
+local undo_dir = vim.fn.stdpath("data") .. "/undo"
+vim.opt.undodir = undo_dir
+vim.fn.mkdir(undo_dir, "p")
 -- smaller updatetime
 vim.opt.updatetime = 200
 -- 设置 timeoutlen 为等待键盘快捷键连击时间500毫秒，可根据需要设置
@@ -59,14 +62,13 @@ vim.opt.timeoutlen = 200
 vim.opt.splitbelow = true
 vim.opt.splitright = true
 -- 自动补全不自动选中
-vim.g.completeopt = "menu,menuone,noselect,noinsert"
+vim.opt.completeopt = "menu,menuone,noselect"
 -- 样式
 vim.opt.termguicolors = true
 vim.opt.termguicolors = true
 -- 是否显示不可见字符
 vim.opt.list = true
 -- 不可见字符的显示，这里只把空格显示为一个点
---vim.o.listchars = "space:·,tab:··"
 -- 补全增强
 vim.opt.wildmenu = true
 -- Dont' pass messages to |ins-completin menu|
@@ -74,11 +76,15 @@ vim.opt.shortmess = vim.o.shortmess .. "c"
 -- 补全最多显示10行
 vim.opt.pumheight = 6
 -- 永远显示 tabline 2 0 1  bufferline中
--- vim.opt.showtabline = 2
+vim.opt.showtabline = 2
 -- 使用增强状态栏插件后不再需要 vim 的模式提示
 vim.opt.showmode = false
 -- 配置剪切板
 vim.opt.clipboard = "unnamedplus"
+-- Windows 剪贴板依赖 win32yank，缺失时启动给出一次提示
+if vim.fn.has("win32") == 1 and vim.fn.executable("win32yank") ~= 1 then
+    vim.notify("未检测到 win32yank，系统剪贴板不可用（scoop install win32yank）", vim.log.levels.WARN)
+end
 -- 自动跳转文件目录
 vim.opt.autochdir = true
 vim.opt.nrformats = "bin,hex,alpha"

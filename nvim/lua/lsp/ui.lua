@@ -1,5 +1,19 @@
 -- 自定义图标
-vim.diagnostic.config {
+local diag_icons = {
+    [vim.diagnostic.severity.ERROR] = "",
+    [vim.diagnostic.severity.WARN] = "",
+    [vim.diagnostic.severity.INFO] = "",
+    [vim.diagnostic.severity.HINT] = "󰌶",
+}
+
+vim.diagnostic.config({
+    virtual_text = {
+        prefix = function(diagnostic)
+            return (diag_icons[diagnostic.severity] or "") .. " "
+        end,
+        source = "if_many",
+    },
+    update_in_insert = true,
     signs = {
         text = {
             [vim.diagnostic.severity.ERROR] = "",
@@ -14,26 +28,13 @@ vim.diagnostic.config {
             [vim.diagnostic.severity.HINT] = "DiagnosticSignHint",
         },
     },
-}
+})
 
 -- lspkind
 local lspkind = require("lspkind")
 lspkind.init({
-    -- default: true
-    -- with_text = true,
-    -- defines how annotations are shown
-    -- default: symbol
-    -- options: 'text', 'text_symbol', 'symbol_text', 'symbol'
     mode = "symbol_text",
-    -- default symbol map
-    -- can be either 'default' (requires nerd-fonts font) or
-    -- 'codicons' for codicon preset (requires vscode-codicons font)
-    --
-    -- default: 'default'
     preset = "codicons",
-    -- override preset symbols
-    --
-    -- default: {}
     symbol_map = {
         Text = "󰉿",
         Method = "",
@@ -85,22 +86,18 @@ lspsaga.setup({
     finder_reference_icon = "  ",
     max_preview_lines = 10,
     finder_action_keys = {
-        -- open = "o",
         open = "<CR>",
         vsplit = "s",
         split = "i",
-        -- quit = "q",
         quit = "<ESC>",
         scroll_down = "<C-f>",
         scroll_up = "<C-b>",
     },
     code_action_keys = {
-        -- quit = "q",
         quit = "<ESC>",
         exec = "<CR>",
     },
     rename_action_keys = {
-        -- quit = "<C-c>",
         quit = "<ESC>",
         exec = "<CR>",
     },
@@ -136,7 +133,7 @@ lspsaga.setup({
         auto_resize = false,
         custom_sort = nil,
         keys = {
-            expand_or_jump = 'o',
+            expand_or_jump = "o",
             quit = "<F8>",
         },
     },
@@ -147,11 +144,8 @@ local M = {}
 M.formatting = {
     format = lspkind.cmp_format({
         mode = "symbol_text",
-        --mode = 'symbol', -- show only symbol annotations
 
         maxwidth = 50, -- prevent the popup from showing more than provided characters (e.g 50 will not show more than 50 characters)
-        -- The function below will be called before any actual modifications from lspkind
-        -- so that you can provide more controls on popup customization. (See [#30](https://github.com/onsails/lspkind-nvim/pull/30))
         before = function(entry, vim_item)
             -- Source 显示提示来源
             vim_item.menu = "[" .. string.upper(entry.source.name) .. "]"

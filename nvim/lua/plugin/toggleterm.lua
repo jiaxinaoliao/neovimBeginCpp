@@ -6,7 +6,6 @@ if not status then
 end
 
 toggleterm.setup({
-    event = "VeryLazy",
     size = function(term)
         if term.direction == "horizontal" then
             return 10
@@ -16,7 +15,7 @@ toggleterm.setup({
     end,
     layout_config = {
         width = 0.98,
-        preview_cutoff = 1
+        preview_cutoff = 1,
     },
 
     shell = "pwsh -nologo",
@@ -66,13 +65,6 @@ local tc = Terminal:new({
     close_on_exit = true,
 })
 
--- local aexe = Terminal:new({
---   cmd = "a.exe",
---   -- cmd = "g++ *.cpp & a.exe",
---   direction = "float",
---   close_on_exit = true,
--- })
-
 local M = {}
 
 M.toggleA = function()
@@ -109,15 +101,4 @@ M.toggleG = function()
     lazygit:toggle()
 end
 
--- M.toggleE = function()
---   if aexe:is_open() then
---     aexe:close()
---     return
---   end
---   ta:close()
---   tb:close()
---   tc:close()
---   aexe:open()
--- end
---
 require("keybindings").mapToggleTerm(M)

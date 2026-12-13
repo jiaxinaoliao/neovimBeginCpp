@@ -6,7 +6,7 @@ end
 
 require("transparent").setup({
     enable = true, -- 启用透明背景
-    groups = {  -- table: default groups
+    groups = { -- table: default groups
         "Normal",
         "NormalNC",
         "Comment",
@@ -35,7 +35,7 @@ require("transparent").setup({
         "FloatBorder",
         "CursorLine",
         "CursorLineNr",
-    },                -- table: additional groups that should be cleared
+    }, -- table: additional groups that should be cleared
     exclude_groups = {}, -- table: groups you don't want to clear
     on_clear = function() end,
 })

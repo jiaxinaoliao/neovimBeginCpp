@@ -50,7 +50,7 @@ hight.setup({
     ---Label must be properly escaped with '%' to adhere to `string.gmatch`
     --- :help string.gmatch
     custom_colors = {
-        { label = "%-%-theme%-primary%-color",   color = "#0f1219" },
+        { label = "%-%-theme%-primary%-color", color = "#0f1219" },
         { label = "%-%-theme%-secondary%-color", color = "#5a5d64" },
     },
 
