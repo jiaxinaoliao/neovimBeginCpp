@@ -1,6 +1,5 @@
-local status, hight = pcall(require, "nvim-highlight-colors")
-if not status then
-    vim.notify("没有找到 nvim-highlight-colors")
+local hight = require("utils").safe_require("nvim-highlight-colors")
+if not hight then
     return
 end
 

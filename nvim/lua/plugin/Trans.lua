@@ -1,6 +1,5 @@
-local status, Trans = pcall(require, "Trans")
-if not status then
-    vim.notify("没有找到 Trans")
+local Trans = require("utils").safe_require("Trans")
+if not Trans then
     return
 end
 

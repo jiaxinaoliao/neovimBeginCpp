@@ -1,7 +1,6 @@
 -- https://github.com/phaazon/hop.nvim
-local status_ok, hop = pcall(require, "hop")
-if not status_ok then
-    vim.notify("hop not found!")
+local hop = require("utils").safe_require("hop", "hop.nvim")
+if not hop then
     return
 end
 hop.setup()

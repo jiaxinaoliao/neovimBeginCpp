@@ -1,6 +1,5 @@
-local status, transparent = pcall(require, "transparent")
-if not status then
-    vim.notify("没有找到 transparent.nvim")
+local transparent = require("utils").safe_require("transparent", "transparent.nvim")
+if not transparent then
     return
 end
 

@@ -1,6 +1,5 @@
-local ok, minuet = pcall(require, "minuet")
-if not ok then
-    vim.notify("没有找到 minuet-ai.nvim", "error")
+local minuet = require("utils").safe_require("minuet", "minuet-ai.nvim")
+if not minuet then
     return
 end
 

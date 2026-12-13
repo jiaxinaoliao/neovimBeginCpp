@@ -1,7 +1,6 @@
 -- https://github.com/lewis6991/gitsigns.nvim
-local status, gitsigns = pcall(require, "gitsigns")
-if not status then
-    vim.notify("没有找到 gitsigns")
+local gitsigns = require("utils").safe_require("gitsigns")
+if not gitsigns then
     return
 end
 

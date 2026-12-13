@@ -57,44 +57,6 @@ for name, config in pairs(servers) do
     end
 end
 
-vim.api.nvim_create_autocmd("LspAttach", {
-    callback = function(ev)
-        local client = vim.lsp.get_client_by_id(ev.data.client_id)
-        if not client then
-            return
-        end
-        local attached = vim.lsp.get_clients({ bufnr = ev.buf, name = client.name })
-        if #attached > 1 then
-            local keep = attached[1]
-            for _, c in ipairs(attached) do
-                if c.id < keep.id then
-                    keep = c
-                end
-            end
-            if client.id ~= keep.id then
-                vim.schedule(function()
-                    client:stop(true)
-                    vim.schedule(function()
-                        if vim.api.nvim_buf_is_valid(ev.buf) then
-                            vim.diagnostic.hide(nil, ev.buf)
-                            vim.diagnostic.show(nil, ev.buf)
-                        end
-                    end)
-                end)
-            end
-        end
-    end,
-})
-
-vim.api.nvim_create_autocmd("LspDetach", {
-    callback = function(ev)
-        vim.schedule(function()
-            if vim.api.nvim_buf_is_valid(ev.buf) then
-                vim.diagnostic.hide(nil, ev.buf)
-                vim.diagnostic.show(nil, ev.buf)
-            end
-        end)
-    end,
-})
+require("lsp.dedup")
 
 require("lsp.ui")

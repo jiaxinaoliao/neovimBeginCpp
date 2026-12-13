@@ -4,13 +4,15 @@ if not status then
     return
 end
 
+local clang_format_style = "file:" .. vim.fn.stdpath("config") .. "/.clang-format"
+
 formatter.setup({
     filetype = {
         cpp = {
             -- clang-format
             function()
                 return {
-                    exe = "clang-format --style=file:D:/CppApp/lf-windows-amd64/.clang-format",
+                    exe = "clang-format --style=" .. clang_format_style,
                     args = {},
                     stdin = true,
                     try_node_modules = true,
@@ -32,7 +34,7 @@ formatter.setup({
             -- clang-format
             function()
                 return {
-                    exe = "clang-format --style=file:D:/CppApp/lf-windows-amd64/.clang-format",
+                    exe = "clang-format --style=" .. clang_format_style,
                     args = {},
                     stdin = true,
                     try_node_modules = true,

@@ -1,6 +1,5 @@
-local status, noice = pcall(require, "noice")
-if not status then
-    vim.notify("没有找到 noice")
+local noice = require("utils").safe_require("noice")
+if not noice then
     return
 end
 

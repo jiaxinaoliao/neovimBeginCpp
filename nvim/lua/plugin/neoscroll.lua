@@ -1,6 +1,5 @@
-local status, neosc = pcall(require, "neoscroll")
-if not status then
-    vim.notify("没有找到 neoscroll")
+local neosc = require("utils").safe_require("neoscroll")
+if not neosc then
     return
 end
 

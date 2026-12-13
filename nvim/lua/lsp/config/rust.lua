@@ -1,14 +1,10 @@
 local common = require("lsp.common-config")
 
-return {
-    capabilities = common.capabilities,
-    flags = common.flags,
-    on_attach = function(client, bufnr)
-        common.keyAttach(bufnr)
-    end,
+return common.make_server({
+    disable_format = false, -- rust-analyzer 格式化保留（,s 可用）
     settings = {
         ["rust-analyzer"] = {
             check = { command = "clippy" },
         },
     },
-}
+})

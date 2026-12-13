@@ -1,6 +1,5 @@
-local status, comment = pcall(require, "Comment")
-if not status then
-    vim.notify("没有找到 Comment")
+local comment = require("utils").safe_require("Comment")
+if not comment then
     return
 end
 

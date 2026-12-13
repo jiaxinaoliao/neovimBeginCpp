@@ -1,7 +1,6 @@
 ---@diagnostic disable: missing-parameter
-local status, toggleterm = pcall(require, "toggleterm")
-if not status then
-    vim.notify("没有找到 toggleterm")
+local toggleterm = require("utils").safe_require("toggleterm")
+if not toggleterm then
     return
 end
 

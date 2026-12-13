@@ -1,6 +1,5 @@
-local status_ok, cmake_tools = pcall(require, "cmake-tools")
-if not status_ok then
-    vim.notify("cmake-tools not found!")
+local cmake_tools = require("utils").safe_require("cmake-tools")
+if not cmake_tools then
     return
 end
 

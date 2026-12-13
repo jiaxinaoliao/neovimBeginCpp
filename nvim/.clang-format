@@ -1,0 +1,18 @@
+Language: Cpp
+BasedOnStyle: Microsoft
+# BasedOnStyle: Google
+AccessModifierOffset: -4
+IndentWidth: 4
+AlignArrayOfStructures: Left
+AlignTrailingComments:
+  Kind: Always
+  OverEmptyLines: 1
+BreakBeforeBraces: Custom
+BraceWrapping:
+   AfterEnum: true
+   AfterCaseLabel: true
+   AfterClass: true
+   AfterStruct: true
+   SplitEmptyFunction: true
+   AfterNamespace: true
+   AfterUnion: true

@@ -1,6 +1,5 @@
-local status, bufferline = pcall(require, "bufferline")
-if not status then
-    vim.notify("没有找到 bufferline")
+local bufferline = require("utils").safe_require("bufferline")
+if not bufferline then
     return
 end
 

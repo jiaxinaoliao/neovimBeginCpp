@@ -1,6 +1,5 @@
-local status, sc = pcall(require, "smear_cursor")
-if not status then
-    vim.notify("没有找到 smear-cursor")
+local sc = require("utils").safe_require("smear_cursor", "smear-cursor")
+if not sc then
     return
 end
 

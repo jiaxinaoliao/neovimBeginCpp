@@ -1,6 +1,5 @@
-local status, lualine = pcall(require, "lualine")
-if not status then
-    vim.notify("没有找到 lualine")
+local lualine = require("utils").safe_require("lualine")
+if not lualine then
     return
 end
 

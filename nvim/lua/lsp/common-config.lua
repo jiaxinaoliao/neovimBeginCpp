@@ -13,6 +13,29 @@ function M.disableFormat(client)
     end
 end
 
+--- 通用服务端配置工厂：统一 capabilities/flags/on_attach。
+--- disable_format 默认 true（统一走 formatter.nvim），需要保留 LSP 格式化的传 false。
+---@param opts { disable_format?: boolean, settings?: table, extra?: table }
+---@return table
+function M.make_server(opts)
+    opts = opts or {}
+    local config = {
+        capabilities = M.capabilities,
+        flags = M.flags,
+        settings = opts.settings or {},
+        on_attach = function(client, bufnr)
+            if opts.disable_format ~= false then
+                M.disableFormat(client)
+            end
+            M.keyAttach(bufnr)
+        end,
+    }
+    if opts.extra then
+        config = vim.tbl_extend("force", config, opts.extra)
+    end
+    return config
+end
+
 M.keyAttach = function(bufnr)
     local function buf_set_keymap(mode, lhs, rhs, opts)
         vim.keymap.set(

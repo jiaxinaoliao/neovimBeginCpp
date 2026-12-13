@@ -1,6 +1,5 @@
-local status, db = pcall(require, "dashboard")
-if not status then
-    vim.notify("没有找到 dashboard")
+local db = require("utils").safe_require("dashboard")
+if not db then
     return
 end
 
@@ -26,14 +25,19 @@ db.setup({
                 icon_hl = "title",
                 desc = "Edit keybindings                    ",
                 desc_hl = "string",
-                action = "edit " .. vim.fn.stdpath("config") .. "/lua/keybindings.lua",
+                action = "edit " .. vim.fn.stdpath("config") .. "/lua/keybindings/init.lua",
             },
             {
                 icon = "                      ",
                 icon_hl = "title",
                 desc = "Edit PowerShell                     ",
                 desc_hl = "string",
-                action = "edit D:/UsersData/Documents/PowerShell/Microsoft.PowerShell_profile.ps1",
+                -- 点击时才用 pwsh 查询 $PROFILE：换机器/用户名/文档重定向都自动正确
+                action = function()
+                    local profile =
+                        vim.fn.system({ "pwsh", "-NoProfile", "-Command", "Write-Output $PROFILE" }):gsub("%s+$", "")
+                    vim.cmd("edit " .. vim.fn.fnameescape(profile))
+                end,
             },
             {
                 icon = "                      ",

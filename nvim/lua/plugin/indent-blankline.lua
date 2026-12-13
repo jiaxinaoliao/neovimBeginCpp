@@ -1,6 +1,5 @@
-local status, ibl = pcall(require, "ibl")
-if not status then
-    vim.notify("没有找到 ibl")
+local ibl = require("utils").safe_require("ibl", "indent-blankline")
+if not ibl then
     return
 end
 

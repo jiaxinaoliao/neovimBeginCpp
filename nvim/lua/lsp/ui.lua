@@ -15,12 +15,7 @@ vim.diagnostic.config({
     },
     update_in_insert = true,
     signs = {
-        text = {
-            [vim.diagnostic.severity.ERROR] = "",
-            [vim.diagnostic.severity.WARN] = "",
-            [vim.diagnostic.severity.INFO] = "",
-            [vim.diagnostic.severity.HINT] = "󰌶",
-        },
+        text = diag_icons,
         numhl = {
             [vim.diagnostic.severity.ERROR] = "DiagnosticSignError",
             [vim.diagnostic.severity.WARN] = "DiagnosticSignWarn",
@@ -69,10 +64,10 @@ lspsaga.setup({
     debug = false,
     use_saga_diagnostic_sign = true,
     -- diagnostic sign
-    error_sign = "",
-    warn_sign = "",
-    hint_sign = "󰌶",
-    infor_sign = "",
+    error_sign = diag_icons[vim.diagnostic.severity.ERROR],
+    warn_sign = diag_icons[vim.diagnostic.severity.WARN],
+    hint_sign = diag_icons[vim.diagnostic.severity.HINT],
+    infor_sign = diag_icons[vim.diagnostic.severity.INFO],
     diagnostic_header_icon = "",
     -- code action title icon
     code_action_icon = " ",

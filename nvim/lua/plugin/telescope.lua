@@ -1,6 +1,5 @@
-local status, telescope = pcall(require, "telescope")
-if not status then
-    vim.notify("没有找到 telescope")
+local telescope = require("utils").safe_require("telescope")
+if not telescope then
     return
 end
 

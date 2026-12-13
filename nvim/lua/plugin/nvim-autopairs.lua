@@ -1,7 +1,6 @@
 -- https://github.com/windwp/nvim-autopairs
-local status, autopairs = pcall(require, "nvim-autopairs")
-if not status then
-    vim.notify("没有找到 nvim-autopairs")
+local autopairs = require("utils").safe_require("nvim-autopairs")
+if not autopairs then
     return
 end
 autopairs.setup({

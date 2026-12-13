@@ -1,7 +1,6 @@
 -- https://github.com/RaafatTurki/hex.nvim
-local status, hex = pcall(require, "hex")
-if not status then
-    vim.notify("没有找到 hex.nvim")
+local hex = require("utils").safe_require("hex", "hex.nvim")
+if not hex then
     return
 end
 
