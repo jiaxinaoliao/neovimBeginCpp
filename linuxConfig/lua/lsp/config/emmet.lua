@@ -1,5 +1,3 @@
-return {
-  on_setup = function(server)
-    server.setup({})
-  end,
-}
+local common = require("lsp.common-config")
+
+return common.make_server({})

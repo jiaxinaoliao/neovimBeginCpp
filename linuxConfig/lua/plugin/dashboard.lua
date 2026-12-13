@@ -1,126 +1,67 @@
-local status, db = pcall(require, "dashboard")
-if not status then
-  vim.notify("没有找到 dashboard")
-  return
+local db = require("utils").safe_require("dashboard")
+if not db then
+    return
 end
 
 db.setup({
-  theme = "doom",
-  config = {
-    -- week_header = {
-    --   enable = true,
-    -- },
-    footer = {
-      "",
-      "",
-      " https://github.com/jiaxinaoliao",
-    },
+    theme = "doom",
+    config = {
+        footer = {
+            "",
+            "",
+            " https://github.com/jiaxinaoliao",
+        },
 
-    center = {
-      {
-        icon = "                    󰈞  ",
-        icon_hl = "title",
-        desc = "Find file                           ",
-        desc_hl = "string",
-        action = "Telescope find_files",
-      },
-      -- {
-      --   icon = "  ",
-      --   desc = "Projects                            ",
-      --   action = "Telescope projects",
-      -- },
-      -- {
-      --   icon = "  ",
-      --   desc = "Recently files                      ",
-      --   action = "Telescope oldfiles",
-      -- },
-      {
-        icon = "                      ",
-        icon_hl = "title",
-        desc = "Edit keybindings                    ",
-        desc_hl = "string",
-        action = "edit ~/.config/nvim/lua/keybindings.lua",
-      },
-      -- {
-      --   icon = "  ",
-      --   desc = "Edit Projects                       ",
-      --   action = "edit ~/.local/share/nvim/project_nvim/project_history",
-      -- },
-      {
-        icon = "                      ",
-        icon_hl = "title",
-        desc = "Edit zsh                     ",
-        desc_hl = "string",
-        action = "edit ~/.zshrc",
-      },
-      -- {
-      --   icon = '            ',
-      --   desc = 'Change colorscheme                  ',
-      --   action = ':ColorScheme',
-      -- },
-      {
-        icon = "                      ",
-        icon_hl = "title",
-        desc = "Edit init.lua                       ",
-        desc_hl = "string",
-        action = "edit ~/.config/nvim/init.lua",
-      },
-      -- {
-      --   icon = "  ",
-      --   desc = "Find text                           ",
-      --   action = "Telescopecope live_grep",
-      -- },
-    },
+        center = {
+            {
+                icon = "                    󰈞  ",
+                icon_hl = "title",
+                desc = "Find file                           ",
+                desc_hl = "string",
+                action = "Telescope find_files",
+            },
+            {
+                icon = "                      ",
+                icon_hl = "title",
+                desc = "Edit keybindings                    ",
+                desc_hl = "string",
+                action = "edit " .. vim.fn.stdpath("config") .. "/lua/keybindings/init.lua",
+            },
+            {
+                icon = "                      ",
+                icon_hl = "title",
+                desc = "Edit PowerShell                     ",
+                desc_hl = "string",
+                -- 点击时才用 pwsh 查询 $PROFILE：换机器/用户名/文档重定向都自动正确
+                action = function()
+                    local profile =
+                        vim.fn.system({ "pwsh", "-NoProfile", "-Command", "Write-Output $PROFILE" }):gsub("%s+$", "")
+                    vim.cmd("edit " .. vim.fn.fnameescape(profile))
+                end,
+            },
+            {
+                icon = "                      ",
+                icon_hl = "title",
+                desc = "Edit init.lua                       ",
+                desc_hl = "string",
+                action = "edit " .. vim.fn.stdpath("config") .. "/init.lua",
+            },
+        },
 
-    header = {
-      [[]],
-      [[                                               ]],
-      [[        ██╗██╗ █████╗        █████╗  ██████╗   ]],
-      [[        ██║██║██╔══██╗      ██╔══██╗██╔═══██╗  ]],
-      [[        ██║██║███████║      ███████║██║   ██║  ]],
-      [[   ██   ██║██║██╔══██║      ██╔══██║██║   ██║  ]],
-      [[   ╚█████╔╝██║██║  ██║      ██║  ██║╚██████╔╝  ]],
-      [[    ╚════╝ ╚═╝╚═╝  ╚═╝      ╚═╝  ╚═╝ ╚═════╝   ]],
-      [[                                               ]],
-      [[                                               ]],
-      [[               [ version : 5.2.1 ]             ]],
-      [[]],
-      [[]],
+        header = {
+            [[]],
+            [[                                               ]],
+            [[        ██╗██╗ █████╗        █████╗  ██████╗   ]],
+            [[        ██║██║██╔══██╗      ██╔══██╗██╔═══██╗  ]],
+            [[        ██║██║███████║      ███████║██║   ██║  ]],
+            [[   ██   ██║██║██╔══██║      ██╔══██║██║   ██║  ]],
+            [[   ╚█████╔╝██║██║  ██║      ██║  ██║╚██████╔╝  ]],
+            [[    ╚════╝ ╚═╝╚═╝  ╚═╝      ╚═╝  ╚═╝ ╚═════╝   ]],
+            [[                                               ]],
+            [[                                               ]],
+            [[               [ version : 5.2.1 ]             ]],
+            [[]],
+            [[]],
+        },
     },
-  },
 })
-
--- db.custom_header = {
---     [[]],
---     [[███╗   ██╗███████╗██╗  ██╗███████╗███╗   ██╗]],
---     [[████╗  ██║██╔════╝██║  ██║██╔════╝████╗  ██║]],
---     [[██╔██╗ ██║███████╗███████║█████╗  ██╔██╗ ██║]],
---     [[██║╚██╗██║╚════██║██╔══██║██╔══╝  ██║╚██╗██║]],
---     [[██║ ╚████║███████║██║  ██║███████╗██║ ╚████║]],
---     [[╚═╝  ╚═══╝╚══════╝╚═╝  ╚═╝╚══════╝╚═╝  ╚═══╝]],
--- }
---
--- db.custom_header = {
---     [[]],
---     [[          ▀████▀▄▄              ▄█ ]],
---     [[            █▀    ▀▀▄▄▄▄▄    ▄▄▀▀█ ]],
---     [[    ▄        █          ▀▀▀▀▄  ▄▀  ]],
---     [[   ▄▀ ▀▄      ▀▄              ▀▄▀  ]],
---     [[  ▄▀    █     █▀   ▄█▀▄      ▄█    ]],
---     [[  ▀▄     ▀▄  █     ▀██▀     ██▄█   ]],
---     [[   ▀▄    ▄▀ █   ▄██▄   ▄  ▄  ▀▀ █  ]],
---     [[    █  ▄▀  █    ▀██▀    ▀▀ ▀▀  ▄▀  ]],
---     [[   █   █  █      ▄▄           ▄▀   ]],
--- }
---
--- db.custom_header = {
---     [[]],
---     [[ ███╗   ██╗███████╗ ██████╗ ██╗   ██╗██╗███╗   ███╗]],
---     [[ ████╗  ██║██╔════╝██╔═══██╗██║   ██║██║████╗ ████║]],
---     [[ ██╔██╗ ██║█████╗  ██║   ██║██║   ██║██║██╔████╔██║]],
---     [[ ██║╚██╗██║██╔══╝  ██║   ██║╚██╗ ██╔╝██║██║╚██╔╝██║]],
---     [[ ██║ ╚████║███████╗╚██████╔╝ ╚████╔╝ ██║██║ ╚═╝ ██║]],
---     [[ ╚═╝  ╚═══╝╚══════╝ ╚═════╝   ╚═══╝  ╚═╝╚═╝     ╚═╝]],
---     [[                                                   ]],
---     [[                [ version : 1.0.0 ]                ]],
--- }

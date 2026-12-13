@@ -1,83 +1,62 @@
-local status, mason = pcall(require, "mason")
-if not status then
-	vim.notify("没有找到 mason")
-	return
-end
+local mason = require("mason")
+local mason_lspconfig = require("mason-lspconfig")
 
-local status, mason_config = pcall(require, "mason-lspconfig")
-if not status then
-	vim.notify("没有找到 mason-lspconfig")
-	return
-end
-
-local status, lspconfig = pcall(require, "lspconfig")
-if not status then
-	vim.notify("没有找到 lspconfig")
-	return
-end
-
-require("mason").setup({
-	ui = {
-		icons = {
-			package_installed = "✓",
-			package_pending = "➜",
-			package_uninstalled = "✗",
-		},
-	},
+mason.setup({
+    ui = { border = "rounded" },
 })
 
--- mason-lspconfig uses the `lspconfig` server names in the APIs it exposes - not `mason.nvim` package names
--- https://github.com/williamboman/mason-lspconfig.nvim/blob/main/doc/server-mapping.md
-require("mason-lspconfig").setup({
-	-- 确保安装，根据需要填写
-	ensure_installed = {
-		"lua_ls",
-		"clangd",
-    -- "csharp_ls",
-		"cmake",
-		"ts_ls",
-		"tailwindcss",
-		"bashls",
-		"cssls",
-		"dockerls",
-		"emmet_ls",
-		"html",
-		"jsonls",
-		"pyright",
-		"yamlls",
-		-- "gopls",
-	},
+mason_lspconfig.setup({
+    ensure_installed = {
+        "lua_ls",
+        "clangd",
+        "csharp_ls",
+        "pyright",
+        "bashls",
+        "html",
+        "cssls",
+        "emmet_ls",
+        "jsonls",
+        "ts_ls",
+        "rust_analyzer",
+        "yamlls",
+        "marksman",
+        "jdtls",
+        "cmake",
+        "gopls",
+    },
+    automatic_installation = false,
 })
 
--- key 必须为下列网址列出的 server name，不可以随便写
--- https://github.com/williamboman/nvim-lsp-installer#available-lsps
+local lspconfig_configs = require("lspconfig.configs")
 local servers = {
-	lua_ls = require("lsp.config.lua"),
-	clangd = require("lsp.config.clangd"),
-	csharp_ls = require("lsp.config.csharp"),
-	pyright = require("lsp.config.pyright"),
-	bashls = require("lsp.config.bash"),
-	html = require("lsp.config.html"),
-	cssls = require("lsp.config.css"),
-	emmet_ls = require("lsp.config.emmet"),
-	jsonls = require("lsp.config.json"),
-	ts_ls = require("lsp.config.ts"),
-	rust_analyzer = require("lsp.config.rust"),
-	yamlls = require("lsp.config.yamlls"),
-	marksman = require("lsp.config.markdown"),
-	jdtls = require("lsp.config.jdtls"),
-	cmake = require("lsp.config.cmake"),
-	gopls = require("lsp.config.gopls"),
+    asm_lsp = require("lsp.config.asm"),
+    bashls = require("lsp.config.bash"),
+    clangd = require("lsp.config.clangd"),
+    cmake = require("lsp.config.cmake"),
+    cssls = require("lsp.config.css"),
+    csharp_ls = require("lsp.config.csharp"),
+    emmet_ls = require("lsp.config.emmet"),
+    gopls = require("lsp.config.gopls"),
+    html = require("lsp.config.html"),
+    jdtls = require("lsp.config.jdtls"),
+    jsonls = require("lsp.config.json"),
+    lua_ls = require("lsp.config.lua"),
+    marksman = require("lsp.config.markdown"),
+    pyright = require("lsp.config.pyright"),
+    rust_analyzer = require("lsp.config.rust"),
+    ts_ls = require("lsp.config.ts"),
+    yamlls = require("lsp.config.yamlls"),
 }
-
 for name, config in pairs(servers) do
-	if config ~= nil and type(config) == "table" then
-		-- 自定义初始化配置文件必须实现on_setup 方法
-		config.on_setup(lspconfig[name])
-	else
-		-- 使用默认参数
-		lspconfig[name].setup({})
-	end
+    local ok, config_def = pcall(require, "lspconfig.configs." .. name)
+    if ok and config_def then
+        lspconfig_configs[name] = config_def -- 触发 configs.__newindex，生成带 setup 的对象（与框架相同）
+        lspconfig_configs[name].setup(config)
+    else
+        vim.notify("[lsp] 找不到服务端配置: " .. name, vim.log.levels.WARN)
+    end
 end
+
+require("lsp.dedup")
 
 require("lsp.ui")
