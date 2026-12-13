@@ -7,7 +7,7 @@ https://516518.xyz/2023/12/07/neovim%E5%BF%AB%E9%80%9F%E9%85%8D%E7%BD%AE/
 
 https://github.com/jiaxinaoliao/neovimBeginCpp/releases
 
-解压之后打开REDME.md文件（推荐用typora打开或者notepads（alt+p开启markdown预览）也可以）即可查看
+解压之后打开README.md文件（推荐用typora打开或者notepads（alt+p开启markdown预览）也可以）即可查看
 
 
 
@@ -53,9 +53,9 @@ PowerShell 7.x.x 是下一个长期服务 (LTS) 版本，基于 .NET 6.0 构建�
 
 **美化：** **oh-my-push**
 
-编译用的gcc（或者clangd也可以）调试用的lldb
+编译用的gcc（或者clangd也可以），调试用的gdb
 
-windows下lldb用的是MinGW64的llvm-mingw
+调试用的gdb来自MinGW64（见第 8 节，mason 自动安装 cpptools）；lldb 可选安装见 7.2 节
 
 **包管理器：scoop**
 
@@ -67,7 +67,7 @@ windows下lldb用的是MinGW64的llvm-mingw
 
 
 
-**总结：windows + windows terminal + powershell + oh-my-push + neovim + cpp（gcc + lldb）**
+**总结：windows + windows terminal + powershell + oh-my-push + neovim + cpp（gcc + gdb）**
 
 主要用于C/C++其他语言也可以，前端、python、java等也可以，需要小改动
 
@@ -81,7 +81,7 @@ win10和win11差不多都可以兼容
 
 ### 2.1 下载配置文件
 
-首先下载仓库(https://github.com/shuangshuangbb/neovimBeginCpp/releases)打开网址
+首先下载仓库(https://github.com/jiaxinaoliao/neovimBeginCpp/releases)打开网址
 
 打不开github的话可以考虑用fastgithub进行加速，之后下载就行
 
@@ -330,7 +330,7 @@ scoop config aria2-enabled true
 
 
 
-### 7. mingw64下载（这里用gcc（编译）+lldb（调试））
+### 7. mingw64下载（这里用gcc（编译）+gdb（调试））
 
 #### 7.1 mingw64编译
 
@@ -346,7 +346,9 @@ scoop config aria2-enabled true
 
 
 
-#### 7.2 lldb调试
+#### 7.2 lldb调试（可选）
+
+当前配置的调试已改用 gdb（见第 8 节，mason 自动安装 cpptools + 自动解析 gdb），lldb 以下内容属于可选安装：
 
 gcc的话用gdb调试体验不是很好所以这里用lldb进行调试
 
@@ -428,19 +430,16 @@ llvm-mingw默认用的gnu的库，utf-8在vim和终端中都是英文不会乱�
 
 用mingw的的话编译c++需要用g++
 
-在nvim文件夹内的lua文件夹下keybindings.lua的最后
+一键编译运行的键位在 `nvim/lua/autorun.lua` 中（按文件类型自动绑定），
 
-![image-20230423233113959](assets/image-20230423233113959.png)
+想改编译器直接改该文件中对应的编译命令即可：
 
-大概四百行左右的位置F4是编译如果想用clang就把F4后面的g++改成clang++即可
-
-第二行是Ctrl+F4是调试之前的编译如需调试可以先用Ctrl+F4
+- `F4` 编译（`g++` / `gcc` / `javac` / `go build` / `rustc`，改这行换 clang++ 等）
+- `Ctrl+F4` 调试编译（加 `-g`）
+- `F5` 外部 pwsh 窗口编译运行
+- `Ctrl+Alt+l` 浮动终端编译运行
 
 c文件就用clang或者gcc
-
-可以用`:400`命令或者快捷键`400gg`快速跳转到四百行就可以看见了
-
-或者java改成javac等等都可以自行安排
 
 
 
@@ -532,17 +531,17 @@ windows的兼容性不是很好只是用来浏览用的
 
 之后在wt中打开neovim用nvim回车即可
 
-第一次打开会自动安装packer插件管理器不用管等待安装完成即可
+第一次打开会自动安装lazy.nvim插件管理器并自动安装全部插件，等待安装完成即可
 
 如果没有成功查看一下网络打开fastgithub
 
-安装完成之后在neovim里面用:PackerSync命令进行安装插件
+安装完成之后在neovim里面用`:Lazy sync`命令同步插件，用`:Lazy update`更新插件
 
 安装插件也许要可以连接上github用fastgithub或者代理也可以
 
 全都安装不上就是网络问题
 
-如果有一两个安装不上重新运行:PackerSync即可
+如果有一两个安装不上重新运行`:Lazy sync`即可
 
 
 
@@ -556,13 +555,13 @@ windows的兼容性不是很好只是用来浏览用的
 
 ### 4.1 补充
 
-这个配置用了比如markdown的lsp需要`scoop install marksman`还有lua的lsp需要`scoop install lua-language server`
+所有语言服务（LSP）都由 **mason** 自动管理：首次启动 nvim 时会自动安装 clangd、pyright、lua-language-server、marksman、jdtls 等 17 个服务端（清单在 `nvim/lua/lsp/setup.lua`），也可以随时用 `:Mason` 手动查看和安装
 
 
 
 ## 5. 自定义改动
 
-在配置文件中nvim->lua->**keybindings.lua**文件包含快捷键以及注释可以自行更改
+快捷键在 `nvim/lua/keybindings.lua`（全局键位）和 `nvim/lua/autorun.lua`（一键编译运行）中，均带注释可自行更改；完整按键说明见仓库根目录的**个人按键说明.md**
 
 
 
@@ -574,7 +573,7 @@ windows的兼容性不是很好只是用来浏览用的
 
 `notepad $PORFILE`打开配置文件
 
-将配置文件夹中的**Microsoft.PowerShell_profile.ps1**打开全部复制粘贴到里面
+将配置文件夹（wt+pwsh配置文件）中的 **powershell配置文件带注释.ps1** 打开，全部复制粘贴到里面
 
 有一个带注释的.ps1的配置文件有具体说明
 
@@ -598,7 +597,7 @@ windows的兼容性不是很好只是用来浏览用的
 
 
 
-在nvim->lua->plugin-config->**dashboard.lua**可以更改自己喜欢的开机界面
+在`nvim/lua/plugin/dashboard.lua`可以更改自己喜欢的开机界面
 
 ![屏幕截图 2022-09-27 112230](./assets/nvim-peizhi-17.png)
 
@@ -616,9 +615,7 @@ windows的兼容性不是很好只是用来浏览用的
 
 可以实现代码补全，跳转，提示以及编译
 
-调试的话用的vimspector但是没有配置完全
-
-这里直接用的lldb去进行调试也是不错的后续有机会会更新
+调试用的是 nvim-dap + gdb（见第 8 节，mason 自动安装 cpptools，gdb 自动从 PATH 解析）
 
 
 
@@ -642,15 +639,11 @@ windows的兼容性不是很好只是用来浏览用的
 
 ![屏幕截图(3)](./assets/nvim-peizhi-20.png)
 
-想改的话可以在主题设置中将第一行取消注释`require('colorschme')`
-
-将第二行注释掉就可以更改了改为gruvbox
+主题切换：打开 `nvim/lua/colorscheme.lua`，把文件末尾的 `local colorscheme = "catppuccin"` 一行改成其他已装主题即可（可选：catppuccin / gruvbox / onedark / vscode）
 
 ![屏幕截图 2022-09-27 214756](./assets/nvim-peizhi-21.png)
 
-或者在colorscheme.lua文件中更改自己喜欢的主题
-
-tokyonight（星星也很高）和catppuccin/nvim效果差不多可以去看官方文档
+catppuccin 默认 mocha 口味，可在文件开头的 setup 配置里调整（详见官方文档）
 
 ![屏幕截图(4)](./assets/nvim-peizhi-22.png)
 
@@ -676,7 +669,7 @@ tokyonight（星星也很高）和catppuccin/nvim效果差不多可以去看官�
 
 ## 6. 快捷键设置
 
-快捷键的话在~nvim\lua下面的keybindings.lua文件中
+快捷键在~nvim\lua下面的keybindings.lua文件中，一键编译运行在autorun.lua中
 
 配置文件夹中有个人按键说明的说明文档可以自行对照
 
@@ -691,11 +684,7 @@ https://github.com/jiaxinaoliao/neovimBeginCpp/blob/main/%E4%B8%AA%E4%BA%BA%E6%8
 
 添加了go语言的gopls但是安装需要设置一下
 
-或者不用go语言的话在配置文件夹nvim/lua/lsp/setup.lua将
-
-![image-20221028223753827](assets/image-20221028223753827.png)
-
-最后的gopls用`-- gopls`注释掉就可以了
+或者不用go语言的话，在配置文件夹 `nvim/lua/lsp/setup.lua` 的 servers 表中把 `gopls` 一行删除（或注释）即可
 
 ### 用go语言的话
 
@@ -722,33 +711,23 @@ https://github.com/jiaxinaoliao/neovimBeginCpp/blob/main/%E4%B8%AA%E4%BA%BA%E6%8
 
 ## 8. neovim里面使用gdb调试
 
-利用的是nvim-dap的插件
+利用的是 nvim-dap + vscode-cpptools 适配器，调试器为 mingw 的 **gdb**，两者都自动就绪：cpptools 由 mason 自动安装，gdb 从系统 PATH 自动解析，**无需手动下载和改路径**。
 
-安装说明在这儿
+参考资料：[C C Rust (gdb via vscode cpptools) · mfussenegger/nvim-dap Wiki (github.com)](https://github.com/mfussenegger/nvim-dap/wiki/C-C---Rust-(gdb-via--vscode-cpptools))
 
-[C C Rust (gdb via vscode cpptools) · mfussenegger/nvim-dap Wiki (github.com)](https://github.com/mfussenegger/nvim-dap/wiki/C-C---Rust-(gdb-via--vscode-cpptools))
+键位（配置在 `nvim/lua/dap/nvim-dap/`，C 和 C++ 共用 cpp.lua）：
 
-vscode-cpptools的下载在这
-
-[Releases · microsoft/vscode-cpptools (github.com)](https://github.com/microsoft/vscode-cpptools/releases)
-
-下载vscode-cpptools之后
-
-在配置文件夹~/nvim/lua/dap/nvim-dap/cpp.lua(C语言和C++都用这一个就可以了)
-
-![image-20221110155807366](assets/image-20221110155807366.png)
-
-将command改为自己刚刚下载的路径即可
-
-```cpp
-F6 打断点
-Ctrl+F5 开始调试
-Shift+F5 停止调试
+```text
+F6        打断点
+Ctrl+F5   开始调试
+Shift+F5  停止调试
+F12       单步跳过（step over）
+F7        单步进入（step into）
 ```
 
+更多调试键位见**个人按键说明.md** 2.8 节。
 
-
-调试的时候如果需要使用gdb命令需要加前缀`-ecec`如a打断点`dap> -exec b hello.cpp : 6`
+调试的时候如果需要使用gdb命令需要加前缀`-exec`，如打断点`dap> -exec b hello.cpp:6`
 
 
 
@@ -760,9 +739,9 @@ Shift+F5 停止调试
 
 ![image-20230208193034227](assets/image-20230208193034227.png)
 
-在这里将冒号后面的地址替换为自己的.clang-format配置文件地址
+在这里将冒号后面的地址替换为自己的 .clang-format 配置文件地址
 
-注意这里精确到文件.clang-format而不是文件夹
+注意这里精确到文件 .clang-format 而不是文件夹
 
 
 
@@ -783,3 +762,52 @@ https://clang.llvm.org/docs/ClangFormatStyleOptions.html
 利用cd命令可以快速跳转到指定的文件夹，但是cd只能是跳转到文件夹不能是文件所以这里加一个..返回上一级就行了比如：`cd “$（fzf）\..”`即可实现快速搜索跳转了或者`vim $(fzf)`即可快速打开文件
 
 fzf在windows下的配置，在环境变量中新建一个名为`FZF_DEFAULT_OPTS`值为`--layout=reverse --preview 'bat --style=numbers --color=always --line-range :500 {}'`代码预览需要bat可以用scoop安装z`
+
+
+
+## 11. 近期新增功能说明
+
+### 1. 系统剪贴板（win32yank）
+
+Windows 下系统剪贴板需要 win32yank，装一次即可：
+
+```powershell
+scoop install win32yank
+```
+
+未安装时每次启动 nvim 会有一条提示，装好后自动消失。
+
+### 2. AI 补全（minuet-ai + DeepSeek）
+
+配置内置了 minuet-ai 补全，需要先设置环境变量 `DEEPSEEK_API_KEY`（在 DeepSeek 开放平台申请），重启终端后生效。
+
+键位：`Alt+l` 接受整段、`Alt+a` 接受单行、`Alt+[`/`Alt+]` 上/下一个建议、`Alt+e` 取消（详见个人按键说明 2.9）。
+
+### 3. 诊断面板（trouble.nvim）
+
+按 `Space` 弹出 which-key 菜单后：
+
+- `Space+Td` 当前文档诊断
+- `Space+Tw` 工作区诊断
+- `Space+Tt` 打开/关闭面板
+- `Space+Tu` 符号引用
+
+### 4. Git 差异查看（diffview.nvim）
+
+在 Git 仓库中：
+
+- `Space+gp` 打开仓库 diff 视图
+- `Space+gf` 当前文件历史（按 commit 浏览差异）
+
+### 5. 一键编译运行键位速查
+
+|     按键      | 功能                          |
+| :-----------: | ----------------------------- |
+|     `F4`      | 编译                          |
+|   `Ctrl+F4`   | 调试编译（加 `-g`）           |
+|     `F5`      | 外部 pwsh 窗口编译并运行      |
+| `Ctrl+Alt+l`  | 浮动终端编译并运行            |
+| `Ctrl+Alt+a`  | 新建源文件（提示输入类名）    |
+| `Ctrl+Alt+h`  | 新建头文件                    |
+
+支持 C / C++ / Python / Lua / Java / Go / Rust / C# / 汇编（x86-64 GAS），按当前文件类型自动绑定；C/C++ 的编译命令会自动探测 `../include` 与 `./include` 目录，C# 使用 `dotnet run`（需 .NET 10 SDK），汇编用 mingw 的 gcc。
