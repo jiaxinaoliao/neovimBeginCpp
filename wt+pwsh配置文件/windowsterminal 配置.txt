@@ -6,10 +6,10 @@
         {
             "command": 
             {
-                "action": "resizePane",
-                "direction": "up"
+                "action": "copy",
+                "singleLine": false
             },
-            "id": "User.resizePane.6CD791B"
+            "id": "User.copy.644BA8F2"
         },
         {
             "command": 
@@ -22,10 +22,10 @@
         {
             "command": 
             {
-                "action": "copy",
-                "singleLine": false
+                "action": "resizePane",
+                "direction": "up"
             },
-            "id": "User.copy.644BA8F2"
+            "id": "User.resizePane.6CD791B"
         },
         {
             "command": "restartConnection",
@@ -34,10 +34,6 @@
         {
             "command": "paste",
             "id": "User.paste"
-        },
-        {
-            "command": "find",
-            "id": "User.find"
         },
         {
             "command": 
@@ -54,6 +50,10 @@
                 "opacity": 5
             },
             "id": "User.adjustOpacity.314FE86D"
+        },
+        {
+            "command": "find",
+            "id": "User.find"
         },
         {
             "command": "toggleFocusMode",
@@ -87,18 +87,18 @@
         {
             "command": 
             {
-                "action": "resizePane",
-                "direction": "down"
-            },
-            "id": "User.resizePane.F747588A"
-        },
-        {
-            "command": 
-            {
                 "action": "adjustOpacity",
                 "opacity": -5
             },
             "id": "User.adjustOpacity.AA1F04ED"
+        },
+        {
+            "command": 
+            {
+                "action": "resizePane",
+                "direction": "down"
+            },
+            "id": "User.resizePane.F747588A"
         },
         {
             "command": "openTabRenamer",
@@ -124,7 +124,7 @@
     "firstWindowPreference": "defaultProfile",
     "focusFollowMouse": false,
     "initialCols": 88,
-    "initialPosition": "250,100",
+    "initialPosition": ",",
     "initialRows": 28,
     "keybindings": 
     [
@@ -185,20 +185,12 @@
             "keys": "ctrl+alt+left"
         },
         {
-            "id": null,
-            "keys": "ctrl+alt+up"
-        },
-        {
             "id": "User.openTabRenamer",
             "keys": "ctrl+shift+r"
         },
         {
             "id": "User.resizePane.87C324ED",
             "keys": "ctrl+shift+right"
-        },
-        {
-            "id": null,
-            "keys": "ctrl+alt+down"
         }
     ],
     "launchMode": "focus",
@@ -206,12 +198,17 @@
     [
         {
             "type": "remainingProfiles"
+        },
+        {
+            "type": "separator"
         }
     ],
     "profiles": 
     {
         "defaults": 
         {
+            "backgroundImage": null,
+            "backgroundImageOpacity": 0.36,
             "colorScheme": "myTerminal",
             "cursorShape": "filledBox",
             "font": 
@@ -240,8 +237,10 @@
             },
             {
                 "commandline": "\"C:\\Users\\29033\\AppData\\Local\\Microsoft\\WindowsApps\\Microsoft.PowerShell_8wekyb3d8bbwe\\pwsh.exe\" -nologo",
+                "experimental.retroTerminalEffect": false,
                 "guid": "{574e775e-4f2a-5b96-ac1e-a2962a402336}",
                 "hidden": false,
+                "intenseTextStyle": "bright",
                 "name": "PowerShell",
                 "source": "Windows.Terminal.PowershellCore"
             },
@@ -268,6 +267,24 @@
                 "hidden": true,
                 "name": "Visual Studio Debug Console",
                 "source": "VSDebugConsole"
+            },
+            {
+                "guid": "{f988ac6e-f97b-5ed8-aa40-185312f7b233}",
+                "hidden": false,
+                "name": "Ubuntu",
+                "source": "Microsoft.WSL"
+            },
+            {
+                "guid": "{fd230166-9532-5c6c-b6c6-5ba4b325b052}",
+                "hidden": false,
+                "name": "Developer Command Prompt for VS 18",
+                "source": "Windows.Terminal.VisualStudio"
+            },
+            {
+                "guid": "{30c314ce-f87e-5d1d-a620-4878da142b50}",
+                "hidden": false,
+                "name": "Developer PowerShell for VS 18",
+                "source": "Windows.Terminal.VisualStudio"
             }
         ]
     },

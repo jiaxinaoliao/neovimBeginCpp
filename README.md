@@ -195,6 +195,7 @@
 
 ## 6. 可选工具
 
+- **终端配置模板**：仓库 `wt+pwsh配置文件/` 目录提供 PowerShell 配置文件模板（oh-my-posh、PSReadLine Vi 模式、fzf 快捷键、ls 彩色输出等，个人工具已注释）、Windows Terminal 完整 settings.json、starship/lazygit 配置；
 - **lf**（终端文件管理器）：`scoop install lf`；
 - **fzf 终端用法**（pwsh）：
 
