@@ -65,7 +65,6 @@ vim.opt.splitright = true
 vim.opt.completeopt = "menu,menuone,noselect"
 -- 样式
 vim.opt.termguicolors = true
-vim.opt.termguicolors = true
 -- 是否显示不可见字符
 vim.opt.list = true
 -- 不可见字符的显示，这里只把空格显示为一个点

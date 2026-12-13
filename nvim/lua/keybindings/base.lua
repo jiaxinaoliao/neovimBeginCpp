@@ -37,7 +37,6 @@ map("n", "<C-j>", "5j", opt)
 map("n", "<C-k>", "5k", opt)
 map("v", "<C-j>", "5j", opt)
 map("v", "<C-k>", "5k", opt)
--- ctrl u / ctrl + d  只移动10行，默认移动半屏
 
 -- magic search
 map("n", "?", "/\\v", { noremap = true, silent = false })
