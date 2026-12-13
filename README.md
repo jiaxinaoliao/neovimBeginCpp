@@ -15,6 +15,24 @@
 
 ---
 
+## 仓库目录结构
+
+| 目录 / 文件 | 用途 |
+|---|---|
+| `nvim/` | Neovim 配置（本仓库核心，安装指南见下文） |
+| `个人按键说明.md` | 完整按键速查表 |
+| `字体/` | Nerd Font 字体文件（推荐 ComicShannsMono） |
+| `wt+pwsh配置文件/` | Windows Terminal / PowerShell / starship / lazygit / leetgo 配置模板 |
+| `小工具/` | 配套小工具（codesnap、lolcat 等，说明见 `小工具/README.md`） |
+| `clang-format配置说明/` | clang-format 规则参考文档（生效配置在 `nvim/.clang-format`） |
+| `vscconfig/` | VSCode 键位与设置（非本配置必需） |
+| `linuxConfig/` | Linux 环境相关配置（供 Linux 用户参考，与 Windows 指南无关） |
+| `assets/` | 历史截图（旧版 README 配图，暂存） |
+| `lldb和gdb快速使用.md` | lldb / gdb 调试命令速查 |
+| `小记.md` | 随笔记录 |
+
+---
+
 ## 1. 环境准备（一次性，约 15 分钟）
 
 ### 1.1 终端与字体
