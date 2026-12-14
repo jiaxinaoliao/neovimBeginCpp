@@ -1,21 +1,14 @@
 local M = {}
 
-M.flags = {
-    debounce_text_changes = 150,
-}
-
-function M.disableFormat(client)
-    if client.server_capabilities.documentFormattingProvider then
-        client.server_capabilities.documentFormattingProvider = false
-    end
-    if client.server_capabilities.documentRangeFormattingProvider then
-        client.server_capabilities.documentRangeFormattingProvider = false
-    end
-end
+-- 0.10 起 LSP 诊断防抖已内置（默认 150ms），flags.debounce_text_changes 从 API 中移除；
+-- 保留空表只是为了不改动 make_server / jdtls 的结构。
+M.flags = {}
 
 --- 通用服务端配置工厂：统一 capabilities/flags/on_attach。
---- disable_format 默认 true（统一走 formatter.nvim），需要保留 LSP 格式化的传 false。
----@param opts { disable_format?: boolean, settings?: table, extra?: table }
+--- 所有 server 都保留 LSP 格式化能力：
+---   <C-s> = 外部工具优先 + LSP 兜底（见 lsp/formatter.lua），
+---   ,lf   = 只走 LSP 格式化。两条路都能用。
+---@param opts { settings?: table, extra?: table }
 ---@return table
 function M.make_server(opts)
     opts = opts or {}
@@ -23,10 +16,7 @@ function M.make_server(opts)
         capabilities = M.capabilities,
         flags = M.flags,
         settings = opts.settings or {},
-        on_attach = function(client, bufnr)
-            if opts.disable_format ~= false then
-                M.disableFormat(client)
-            end
+        on_attach = function(_, bufnr)
             M.keyAttach(bufnr)
         end,
     }

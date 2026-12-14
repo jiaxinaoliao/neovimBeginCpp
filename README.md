@@ -3,13 +3,18 @@
 > 本仓库是完整的 Neovim 开发环境配置：**换一台全新 Windows 11 电脑，照本指南操作即可还原与本机完全一致的环境**（Windows 10 同样适用）。
 >
 > 最新动态与细节说明见博客：<https://516518.xyz/2023/12/07/neovim%E5%BF%AB%E9%80%9F%E9%85%8D%E7%BD%AE/>
+>
+> **最后更新**：2026-12-14（`nvim/` 已与当前本机配置完全同步；键位变化见《个人按键说明.md》变更记录）
 
 ## 环境能力一览
 
-- **17 个 LSP 服务端**：clangd、pyright、lua_ls、jdtls、rust-analyzer、gopls、ts_ls 等（补全、跳转、诊断、重命名、格式化）
+- **17 个 LSP 服务端**：clangd、pyright、lua_ls、jdtls、rust-analyzer、gopls、ts_ls、asm_lsp 等（补全、跳转、诊断、重命名、格式化全部启用）
 - **9 种语言一键编译运行**（按文件类型自动绑定 F4/F5/Ctrl+Alt+l）：C、C++、Python、Lua、Java、Go、Rust、C#、汇编（x86-64 GAS）
 - **调试**：nvim-dap + vscode-cpptools 适配器 + mingw gdb（首次按调试键自动加载）
 - **AI**：DeepSeek 行内补全（minuet-ai）+ AI 对话（codecompanion，`Space+i`）
+- **跳转**：flash.nvim（`,w` 词首标签跳转；`f`/`t` 保持 Neovim 原生）
+- **格式化**：`Ctrl+s` = 保存 + 格式化（外部 formatter 优先，缺工具时回落 LSP）；`,lf` = 纯 LSP 格式化
+- **多光标**：vim-visual-multi（`Ctrl+n` 起手，`\\A` 全选同词）
 - **主题**：catppuccin（mocha）+ 透明背景；状态栏纯文字透明化
 - 文件树、模糊搜索、git 集成、Markdown 渲染、十六进制查看（`Space+x`）等
 
@@ -124,19 +129,20 @@
    :Lazy update   " 更新插件
    ```
 
-5. **手动安装 LSP 服务端**（当前配置关闭了 mason 自动安装，需要手动装一次）：
+5. **LSP 服务端**：配置里已声明 `ensure_installed`（17 个），**首次启动会自动安装缺失的服务端**（需要网络）；也可以在 `:Mason` 里手动补装：
 
    ```vim
    :Mason
    ```
 
-   在面板中安装以下 16 个语言服务端 + 2 个调试相关包：
+   自动安装的 17 个语言服务端：
 
    ```text
    lua_ls, clangd, csharp_ls, pyright, bashls, html, cssls, emmet_ls,
-   jsonls, ts_ls, rust_analyzer, yamlls, marksman, jdtls, cmake, gopls
-   cpptools（C/C++ 调试适配器）, nlua（Lua 调试适配器）
+   jsonls, ts_ls, rust_analyzer, yamlls, marksman, jdtls, cmake, gopls, asm_lsp
    ```
+
+   调试适配器需在 `:Mason` 里手动装：`cpptools`（C/C++，配合 gdb）、`debugpy`（Python）。
 
 6. 验证：`nvim` 打开一个 `.cpp` 文件，等 clangd 附着后应有补全与诊断；`:checkhealth` 检查环境。
 
@@ -177,7 +183,9 @@
 ### 3.3 常用键位与 AI
 
 - `Space` 弹出 which-key 中文菜单（文件树、Telescope、LSP、Trouble、Diffview 等分组）；
-- `,` 是 leader 键；`,` + `s` 格式化、`gd` 跳定义、`gp` 诊断详情（LSP 附着后可用）；
+- `,` 是 leader 键：`,s` 保存、`,w` flash 跳词、`,ld` 跳定义、`,lf` LSP 格式化、`,zc`/`,zo` 折叠（LSP 键位见《个人按键说明.md》2.7）；
+- `Ctrl+s` = 保存 + 格式化（外部 formatter 优先，缺工具回落 LSP）；
+- 多光标：光标放在词上按 `Ctrl+n`，再 `n`/`q` 增减，`I`/`A`/`c` 编辑，`Esc` 退出；
 - 十六进制查看：`Space+x`（HexToggle）；
 - **AI 补全**（DeepSeek）：`Alt+l` 接受整段、`Alt+a` 接受单行、`Alt+[`/`Alt+]` 上/下一个建议、`Alt+e` 取消；
 - **AI 对话**：`Space+i` 打开对话窗口（回复区 Markdown 渲染，`Ctrl+s` 发送）；
@@ -202,7 +210,7 @@
 ## 5. 常见问题
 
 - **插件克隆失败**：GitHub 网络问题，用 fastgithub/代理，然后 `:Lazy sync` 重试；
-- **剪贴板提示**：`scoop install win32yank` 后重启 nvim（系统剪贴板依赖它）；
+- **剪贴板**：配置不再启动报警；未装 `win32yank` 时 Neovim 会回退到 `clip` + `powershell`（可用但每次粘贴会起 powershell，较慢），建议 `scoop install win32yank`；
 - **`clangd` 报找不到头文件**：小项目根目录放一个 `.clangd` 文件（示例见仓库，内容为 `-Iinclude -I../include -std=c++20`）；CMake 项目会自动生成 compile_commands；
 - **`:TSUpdate`/`:TSUpdateSync` 报 Invalid switch**：已在配置内修复（shellslash），升级配置即可；
 - **环境问题排查**：nvim 内 `:checkhealth`。
@@ -231,3 +239,16 @@
 - 完整按键说明：[个人按键说明.md](./个人按键说明.md)
 - 博客教程：<https://516518.xyz/2023/12/07/neovim%E5%BF%AB%E9%80%9F%E9%85%8D%E7%BD%AE/>
 - Vim 入门：[精通 VIM，此文就够了 - 知乎](https://zhuanlan.zhihu.com/p/68111471)
+
+---
+
+## 更新记录
+
+### 2026-12-14
+
+- `nvim/` 与当前本机配置完全同步（70 个文件）
+- LSP 注册迁移到 Neovim 0.11+ 原生 `vim.lsp.config` / `vim.lsp.enable`；LSP 键位收进 `,l*`
+- 保存 `w` → `,s`；折叠 `zz`/`Z` → `,zc`/`,zo`；`Ctrl+s` 改为"保存 + 格式化"（外部优先、LSP 兜底）
+- hop → flash.nvim（`f`/`t` 原生，`,w` 词首跳转）
+- 终端目录跟随当前文件；Mason `ensure_installed` 首次启动自动安装缺失服务端（含 `asm_lsp`）
+- 清理：删掉 249MB 的 `lsp.log` 与各插件残留；catppuccin 插件目录/锁文件改名为 `catppuccin`

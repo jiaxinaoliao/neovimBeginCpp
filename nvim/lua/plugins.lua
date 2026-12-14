@@ -37,6 +37,14 @@ lazy.setup({
         {
             "folke/noice.nvim",
             event = "VeryLazy",
+            -- 显式声明依赖：noice 显示消息时会延迟 require nvim-notify / nui，
+            -- 之前只靠顶层 spec 的加载顺序"碰巧"就绪，属于隐式依赖。
+            -- 注意：依赖默认会跟随父插件懒加载，这里显式 lazy = false，
+            -- 保持和原来一致（两者本来就在启动时加载）。
+            dependencies = {
+                { "rcarriga/nvim-notify", lazy = false },
+                { "MunifTanjim/nui.nvim", lazy = false },
+            },
             config = function()
                 require("plugin.noice")
             end,
@@ -74,12 +82,12 @@ lazy.setup({
             "MeanderingProgrammer/render-markdown.nvim",
             ft = { "markdown", "codecompanion" },
         },
-        -- 单词跳转
+        -- 跳转（方案 C：f/F/t/T 交给 flash 并带标签；,w = 词首跳转）
         {
-            "huawenyu/hop.nvim",
+            "folke/flash.nvim",
             event = "VeryLazy",
             config = function()
-                require("plugin.hop")
+                require("plugin.flash")
             end,
         },
         -- dashboard-nvim
@@ -91,7 +99,10 @@ lazy.setup({
             end,
         },
         --语法高亮
-        "nvim-treesitter/nvim-treesitter",
+        -- master 分支已被官方冻结（只做兼容维护）。这里显式钉住分支，避免将来
+        -- 默认分支切到 main(2.0) 时被意外更新，导致 plugin/nvim-treesitter.lua 里的
+        -- nvim-treesitter.configs API 失效。迁移到 main 属于独立的改造项。
+        { "nvim-treesitter/nvim-treesitter", branch = "master" },
         "hiphish/rainbow-delimiters.nvim",
         {
             "lukas-reineke/indent-blankline.nvim",
@@ -152,8 +163,8 @@ lazy.setup({
         "navarasu/onedark.nvim",
         -- vscode
         "Mofiqul/vscode.nvim",
-        -- catppuccin
-        "catppuccin/nvim",
+        -- catppuccin（仓库名就叫 nvim，这里给个显式 name，lazy-lock 里就不会出现莫名其妙的 "nvim" 条目）
+        { "catppuccin/nvim", name = "catppuccin" },
 
         --主题透明
         "xiyaowong/transparent.nvim",
@@ -261,14 +272,6 @@ lazy.setup({
         },
         --------平滑光标
         "sphamba/smear-cursor.nvim",
-        -- 十六进制查看/编辑（:HexToggle/:HexDump/:HexAssemble，打开二进制文件后使用）
-        {
-            "RaafatTurki/hex.nvim",
-            cmd = { "HexDump", "HexAssemble", "HexToggle" },
-            config = function()
-                require("plugin.hex")
-            end,
-        },
         {
             "karb94/neoscroll.nvim",
             event = "VeryLazy",

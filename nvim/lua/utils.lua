@@ -8,9 +8,11 @@ local M = {}
 function M.safe_require(module, display)
     local ok, mod = pcall(require, module)
     if not ok then
-        vim.notify("没有找到 " .. (display or module), vim.log.levels.WARN)
+        -- 用 ERROR 级别并带上真实原因：插件缺失时不应该只是被 noice 吞掉的一条 WARN
+        vim.notify(("没有找到 %s：%s"):format(display or module, tostring(mod)), vim.log.levels.ERROR)
+        return nil
     end
-    return ok and mod or nil
+    return mod
 end
 
 return M

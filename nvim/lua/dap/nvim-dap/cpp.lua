@@ -1,3 +1,5 @@
+-- 说明：cmake-tools 另有一套 cmake_dap_configuration（:CMakeDebug 用），
+-- 与这里给 nvim-dap 直接启动用的配置是两条入口，字段有意不同，不要合并。
 local dap = require("dap")
 
 local gdb_path = vim.fn.exepath("gdb")
@@ -17,7 +19,8 @@ dap.configurations.cpp = {
         type = "cppdbg",
         request = "launch",
         program = function()
-            return (vim.fn.getcwd() .. "\\" .. vim.fn.expand("%:r") .. ".exe")
+            -- 用绝对路径：不再依赖 cwd（autochdir / 多项目时更稳），文件名与行为不变
+            return vim.fn.expand("%:p:r") .. ".exe"
         end,
         cwd = "${workspaceFolder}",
         stopAtEntry = true,

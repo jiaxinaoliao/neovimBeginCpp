@@ -23,11 +23,10 @@ mason_lspconfig.setup({
         "jdtls",
         "cmake",
         "gopls",
+        "asm_lsp",
     },
-    automatic_installation = false,
 })
 
-local lspconfig_configs = require("lspconfig.configs")
 local servers = {
     asm_lsp = require("lsp.config.asm"),
     bashls = require("lsp.config.bash"),
@@ -47,13 +46,33 @@ local servers = {
     ts_ls = require("lsp.config.ts"),
     yamlls = require("lsp.config.yamlls"),
 }
+-- 注册方式：0.11+ 原生的 vim.lsp.config() + vim.lsp.enable()。
+-- 旧写法是 require("lspconfig.configs." .. name) 再借 configs.__newindex 手写注册，
+-- 但 nvim-lspconfig 已把 lua/lspconfig/configs/ 标记为"将来删除"，升级后会全部失效。
+--
+-- 语义不变：解析 vim.lsp.config[name] 时的合并顺序是
+--   vim.lsp.config["*"] -> nvim-lspconfig 自带的 lsp/<name>.lua -> 本文件传入的 cfg，
+-- 本地配置优先级最高，结果与旧的 lspconfig.setup(cfg) 一致。
+-- 注意：lsp/<name>.lua 由 runtimepath 提供，因此本文件必须在 nvim-lspconfig 已加载后执行；
+-- 目前它是启动即加载（lazy=false），如果以后改成懒加载，需要把这段注册挪到加载之后。
+local names = {}
 for name, config in pairs(servers) do
-    local ok, config_def = pcall(require, "lspconfig.configs." .. name)
-    if ok and config_def then
-        lspconfig_configs[name] = config_def -- 触发 configs.__newindex，生成带 setup 的对象（与框架相同）
-        lspconfig_configs[name].setup(config)
-    else
-        vim.notify("[lsp] 找不到服务端配置: " .. name, vim.log.levels.WARN)
+    vim.lsp.config(name, config)
+    table.insert(names, name)
+end
+table.sort(names) -- 固定启用顺序，避免 pairs 随机遍历
+
+for _, name in ipairs(names) do
+    local ok, err = pcall(function()
+        -- 先解析一次：lsp/<name>.lua 有语法错误或缺 cmd 时会在这里抛出
+        local resolved = vim.lsp.config[name]
+        if not resolved or not resolved.cmd then
+            error("缺少 server 配置（lsp/" .. name .. ".lua 未提供 cmd）")
+        end
+        vim.lsp.enable(name)
+    end)
+    if not ok then
+        vim.notify("[lsp] 启用 " .. name .. " 失败: " .. tostring(err), vim.log.levels.WARN)
     end
 end
 

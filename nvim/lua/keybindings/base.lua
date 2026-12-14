@@ -52,8 +52,9 @@ map("v", "K", ":move '<-2<CR>gv=gv", opt)
 -- 在visual mode 里粘贴不要复制
 map("v", "p", '"_dP', opt)
 
+-- 保存（w 保持原生词移动；HopWord 在 <leader>w）
+map("n", "<leader>s", "<cmd>w<CR>", opt)
 -- 退出
-map("n", "w", "<cmd>w<CR>", opt)
 map("n", "<leader>q", "<cmd>q<CR>", opt)
 map("i", "jj", "<ESC>", opt)
 
@@ -120,11 +121,10 @@ map("n", "tbx", "<cmd>tabnext<CR>", opt)
 map("n", "tbc", "<cmd>tabclose<CR>", opt)
 --------------------------------------------------------------------
 -- 插件快捷键
--- treesitter 折叠
-map("n", "zz", ":foldclose<CR>", opt)
-map("n", "Z", ":foldopen<CR>", opt)
--- 跳转
-map("n", "<leader>w", ":HopWord<CR>", opt)
+-- treesitter 折叠（挪到 <leader>z 前缀，恢复 zz 居中与 Z 的原生用法）
+map("n", "<leader>zc", ":foldclose<CR>", opt)
+map("n", "<leader>zo", ":foldopen<CR>", opt)
+-- 跳转类快捷键见 plugin/hop.lua（HopWord = <leader>w）
 -- nvim-tree
 map("n", "<A-m>", ":NvimTreeToggle<CR>", opt)
 -- 左右Tab切换
@@ -153,8 +153,8 @@ map("n", "<C-b>", ":Telescope buffers<CR>", opt)
 map("n", "<C-/>", "gcc", { noremap = false })
 map("v", "<C-/>", "gc", { noremap = false })
 
--- ctrl + s 格式化
-map("n", "<C-s>", ":w<CR>:Format<CR>:w<CR>", opt)
+-- ctrl + s 保存 + 格式化（外部工具优先，没有则 LSP 兜底，结果会落盘）
+map("n", "<C-s>", ":lua require('lsp.formatter').save_and_format()<CR>", opt)
 
 map("n", "cam", ":CellularAutomaton make_it_rain<CR>", opt)
 map("n", "cag", ":CellularAutomaton game_of_life<CR>", opt)

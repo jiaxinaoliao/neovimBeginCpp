@@ -25,47 +25,50 @@ end
 
 local jvm_memory = "-Xmx" .. (vim.env.JDTLS_MEMORY or "1g")
 
-local function java_arg(arg)
-    if is_windows and arg:match("^-D") then
-        return arg
-    end
-    return arg
+-- workspace 目录按「项目根」命名，而不是加载配置时的 cwd：
+-- 旧写法在 require 时求值 getcwd()，配合 autochdir / 多项目会让同一工程落到多个 workspace。
+local function workspace_for(root)
+    local name = vim.fn.fnamemodify(root or vim.fn.getcwd(), ":p:gs?\\?/?"):gsub(":", "")
+    return vim.fn.stdpath("data") .. path_sep .. "jdtls-workspace" .. path_sep .. name
 end
-
-local workspace_dir = vim.fn.stdpath("data")
-    .. path_sep
-    .. "jdtls-workspace"
-    .. path_sep
-    .. vim.fn.fnamemodify(vim.fn.getcwd(), ":p:gs?\\?/?"):gsub(":", "")
 
 return {
     capabilities = common.capabilities,
     flags = common.flags,
     filetypes = { "java" },
-    cmd = {
-        java_cmd,
-        java_arg("-Declipse.application=org.eclipse.jdt.ls.core.id1"),
-        java_arg("-Dosgi.bundles.defaultStartLevel=4"),
-        java_arg("-Declipse.product=org.eclipse.jdt.ls.core.product"),
-        java_arg("-Dlog.protocol=true"),
-        java_arg("-Dlog.level=ALL"),
-        java_arg("-Djava.awt.headless=true"),
-        jvm_memory,
-        "--add-modules=ALL-SYSTEM",
-        "--add-modules=jdk.incubator.vector",
-        "-jar",
-        launcher_jar,
-        "-configuration",
-        jdtls_server_path .. path_sep .. "config_" .. os_config,
-        "-data",
-        workspace_dir,
-    },
-    root_dir = function(fname)
-        return require("lspconfig").util.root_pattern("pom.xml", "build.gradle", ".git", "mvnw", "gradlew")(fname)
-            or vim.fn.getcwd()
+    -- cmd 用函数形式：只有 root_dir 解析完才知道项目根，才能把 -data 指向对应 workspace。
+    -- 参数与原来的静态 cmd 表完全一致（同样 java、-D 参数、launcher jar、config_* 目录）。
+    cmd = function(dispatchers, config)
+        local args = {
+            java_cmd,
+            "-Declipse.application=org.eclipse.jdt.ls.core.id1",
+            "-Dosgi.bundles.defaultStartLevel=4",
+            "-Declipse.product=org.eclipse.jdt.ls.core.product",
+            "-Dlog.protocol=true",
+            "-Dlog.level=ALL",
+            "-Djava.awt.headless=true",
+            jvm_memory,
+            "--add-modules=ALL-SYSTEM",
+            "--add-modules=jdk.incubator.vector",
+            "-jar",
+            launcher_jar,
+            "-configuration",
+            jdtls_server_path .. path_sep .. "config_" .. os_config,
+            "-data",
+            workspace_for(config.root_dir),
+        }
+        return vim.lsp.rpc.start(args, dispatchers, {
+            cwd = config.cmd_cwd,
+            env = config.cmd_env,
+            detached = config.detached,
+        })
     end,
-    on_attach = function(client, bufnr)
-        common.disableFormat(client, "jdtls")
+    -- 0.11+ 的 root_dir 函数必须是 (bufnr, on_dir) 形式；旧式 (fname) 不会回调 on_dir，
+    -- 会导致 jdtls 静默不启动。标记与回退逻辑与原来保持一致。
+    root_dir = function(bufnr, on_dir)
+        on_dir(vim.fs.root(bufnr, { "pom.xml", "build.gradle", ".git", "mvnw", "gradlew" }) or vim.fn.getcwd())
+    end,
+    on_attach = function(_, bufnr)
         common.keyAttach(bufnr)
     end,
     settings = {

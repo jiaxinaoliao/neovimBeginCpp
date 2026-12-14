@@ -4,46 +4,63 @@ if not nvim_tree then
     return
 end
 
+-- ═══ 猴子补丁：覆盖 nvim-tree 内部函数（升级 nvim-tree 后需要复查）══════════════
+-- 依赖：nvim-tree/lua/nvim-tree/git/utils.lua 的 project_files_to_project_dirs()
+-- 已验证版本：lazy-lock 中 nvim-tree.lua @ 3f6d611（master）
+-- 作用：把文件级 git 状态向父目录 / 间接父目录传播，深层目录也能显示 git 标记
+-- 失效表现：不报错，只是深层、间接父目录的 git 标记消失（文件操作不受影响）
+-- 自查：:lua print(type(require("nvim-tree.git.utils").project_files_to_project_dirs))
+--       返回 "function" 只说明函数还在；若上游改了实现，这里会在启动时给出 WARN
+-- 备注：删掉这个补丁也不会影响文件操作，只是 git 状态显示范围变小
+-- ═══════════════════════════════════════════════════════════════════════════════
 do
-    local git_utils = require("nvim-tree.git.utils")
-    git_utils.project_files_to_project_dirs = function(project_files, cwd)
-        local project_dirs = { direct = {}, indirect = {} }
+    local ok, git_utils = pcall(require, "nvim-tree.git.utils")
+    if not ok or type(git_utils.project_files_to_project_dirs) ~= "function" then
+        vim.notify(
+            "[nvim-tree] 内部函数 project_files_to_project_dirs 不存在了，"
+                .. "git 状态向父目录传播的补丁已跳过（升级 nvim-tree 后请复查 plugin/nvim-tree.lua）",
+            vim.log.levels.WARN
+        )
+    else
+        git_utils.project_files_to_project_dirs = function(project_files, cwd)
+            local project_dirs = { direct = {}, indirect = {} }
 
-        local function nil_insert(t, k, v)
-            t[k] = t[k] or {}
-            t[k][v] = true
-        end
-
-        for p, s in pairs(project_files) do
-            if s ~= "!!" then
-                local modified = vim.fn.fnamemodify(p, ":h")
-                nil_insert(project_dirs.direct, modified, s)
+            local function nil_insert(t, k, v)
+                t[k] = t[k] or {}
+                t[k][v] = true
             end
-        end
 
-        for dirname, statuses in pairs(project_dirs.direct) do
-            for s in pairs(statuses) do
-                local modified = dirname
-                local last
-                while modified ~= cwd and modified ~= "/" and modified ~= last do
-                    last = modified
-                    modified = vim.fn.fnamemodify(modified, ":h")
-                    nil_insert(project_dirs.indirect, modified, s)
+            for p, s in pairs(project_files) do
+                if s ~= "!!" then
+                    local modified = vim.fn.fnamemodify(p, ":h")
+                    nil_insert(project_dirs.direct, modified, s)
                 end
             end
-        end
 
-        for _, d in pairs(project_dirs) do
-            for dirname, statuses in pairs(d) do
-                local new_statuses = {}
+            for dirname, statuses in pairs(project_dirs.direct) do
                 for s in pairs(statuses) do
-                    table.insert(new_statuses, s)
+                    local modified = dirname
+                    local last
+                    while modified ~= cwd and modified ~= "/" and modified ~= last do
+                        last = modified
+                        modified = vim.fn.fnamemodify(modified, ":h")
+                        nil_insert(project_dirs.indirect, modified, s)
+                    end
                 end
-                d[dirname] = new_statuses
             end
-        end
 
-        return project_dirs
+            for _, d in pairs(project_dirs) do
+                for dirname, statuses in pairs(d) do
+                    local new_statuses = {}
+                    for s in pairs(statuses) do
+                        table.insert(new_statuses, s)
+                    end
+                    d[dirname] = new_statuses
+                end
+            end
+
+            return project_dirs
+        end
     end
 end
 
@@ -124,11 +141,12 @@ nvim_tree.setup({
     git = {
         enable = true,
     },
-    -- project plugin 需要这样设置
-    update_cwd = false,
+    -- project plugin 需要这样设置（新键名 sync_root_with_cwd，等价于旧的 update_cwd = false）
+    sync_root_with_cwd = false,
     update_focused_file = {
         enable = true,
-        update_cwd = true,
+        -- 新键名：update_root = { enable = true }（等价于旧的 update_focused_file.update_cwd = true）
+        update_root = { enable = true },
     },
     filters = {},
     view = {

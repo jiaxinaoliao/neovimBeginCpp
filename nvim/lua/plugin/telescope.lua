@@ -3,14 +3,9 @@ if not telescope then
     return
 end
 
-local previewers = require("telescope.previewers")
-local Job = require("plenary.job")
-
-local actions = require("telescope.actions")
 telescope.setup({
     defaults = {
         -- 打开弹窗后进入的初始模式，默认为 insert，也可以是 normal
-        event = "VeryLazy",
         initial_mode = "insert",
         sorting_strategy = "ascending",
         layout_strategy = "horizontal",
@@ -28,9 +23,6 @@ telescope.setup({
         live_grep = {
             theme = "ivy",
             preview = true,
-        },
-        layout_config = {
-            prompt_position = "top",
         },
     },
 })

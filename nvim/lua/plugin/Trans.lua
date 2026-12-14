@@ -11,17 +11,15 @@ Trans.setup({
     -- 	-- 目前这个功能的视窗还没有做好，可以在配置里将view.i改成hover
     -- 	{ "mi", "<Cmd>TranslateInput<CR>", desc = "󰊿 Translate From Input" },
     -- },
-    opts = {
-        -- dir_path = vim.fn.stdpath("data") .. "/dict/",
-        frontend = {
-            hover = {
-                keymaps = {
-                    pageup = "<C-u>",
-                    pagedown = "<C-d>",
-                    pin = "<leader>[",
-                    close = "<leader>]",
-                    toggle_entry = "<leader>;",
-                },
+    -- dir_path = vim.fn.stdpath("data") .. "/dict/",
+    frontend = {
+        hover = {
+            keymaps = {
+                pageup = "<C-u>",
+                pagedown = "<C-d>",
+                pin = "<leader>[",
+                close = "<leader>]",
+                toggle_entry = "<leader>;",
             },
         },
     },

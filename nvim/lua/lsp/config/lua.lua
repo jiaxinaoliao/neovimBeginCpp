@@ -1,7 +1,6 @@
 local common = require("lsp.common-config")
 
 return common.make_server({
-    disable_format = false, -- lua_ls 格式化保留
     settings = {
         Lua = {
             runtime = { version = "LuaJIT" },
