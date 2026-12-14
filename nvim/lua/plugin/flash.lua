@@ -6,7 +6,7 @@ if not flash_ok then
 end
 
 -- 方案 C：f / F / t / T 交给 flash（跳转时显示标签、可跨行），
--- 并保留 ,w 作为"词首跳转"（替代原来的 hop HopWord）。
+-- ,w = 词首跳转（给所有单词开头打标签）。
 -- 说明：flash 会自动跳过与 g:mapleader 相同的键，所以 leader "," 不会被它占用。
 flash.setup({
     modes = {
@@ -30,6 +30,6 @@ flash.setup({
 vim.keymap.set("n", "<leader>w", function()
     flash.jump({
         search = { mode = "search" },
-        pattern = [[\<]], -- 所有单词开头打标签（贴近原来的 HopWord）
+        pattern = [[\<]], -- 所有单词开头打标签
     })
 end, { desc = "Flash 单词跳转" })

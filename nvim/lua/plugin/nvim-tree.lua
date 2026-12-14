@@ -135,9 +135,7 @@ nvim_tree.setup({
     experimental = {
         git_async_load = true,
     },
-    -- 完全禁止内置netrw
     disable_netrw = true,
-    -- 不显示 git 状态图标
     git = {
         enable = true,
     },
@@ -150,14 +148,10 @@ nvim_tree.setup({
     },
     filters = {},
     view = {
-        -- 宽度
         width = 20,
-        -- 也可以 'right'
         side = "left",
-        -- 不显示行数
         number = false,
         relativenumber = false,
-        -- 显示图标
         signcolumn = "yes",
         float = {
             enable = false,
@@ -174,9 +168,7 @@ nvim_tree.setup({
     },
     actions = {
         open_file = {
-            -- 首次打开大小适配
             resize_window = true,
-            -- 打开文件时关闭 tree
             quit_on_open = true,
         },
         file_popup = {

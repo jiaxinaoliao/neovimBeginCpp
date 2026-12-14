@@ -38,7 +38,6 @@ lualine.setup({
                 c = { fg = "#6c7086", bg = "NONE" },
             },
         },
-        -- 分割线
         component_separators = {
             left = "", --" or | or "
             right = "", --" or | or "
@@ -60,7 +59,6 @@ lualine.setup({
             },
         },
         lualine_c = {
-            -- "filename", -- 文件名已隐藏（需要时取消注释）
             {
                 "lsp_progress",
                 spinner_symbols = { "󰇊", "󰇋", "󰇌", "󰇍", "󰇎", "󰇏" },

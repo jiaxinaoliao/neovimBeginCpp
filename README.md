@@ -13,6 +13,7 @@
 - **调试**：nvim-dap + vscode-cpptools 适配器 + mingw gdb（首次按调试键自动加载）
 - **AI**：DeepSeek 行内补全（minuet-ai）+ AI 对话（codecompanion，`Space+i`）
 - **跳转**：flash.nvim（`,w` 词首标签跳转；`f`/`t` 保持 Neovim 原生）
+- **语法高亮 / 折叠 / 缩进**：nvim-treesitter main 分支（17 个 parser）+ Neovim 原生 API；增量选择 `<C-space>`（flash）
 - **格式化**：`Ctrl+s` = 保存 + 格式化（外部 formatter 优先，缺工具时回落 LSP）；`,lf` = 纯 LSP 格式化
 - **多光标**：vim-visual-multi（`Ctrl+n` 起手，`\\A` 全选同词）
 - **主题**：catppuccin（mocha）+ 透明背景；状态栏纯文字透明化
@@ -32,7 +33,7 @@
 | `clang-format配置说明/` | clang-format 规则参考文档（生效配置在 `nvim/.clang-format`） |
 | `vscconfig/` | VSCode 键位与设置（非本配置必需） |
 | `linuxConfig/` | Linux 环境相关配置（供 Linux 用户参考，与 Windows 指南无关） |
-| `docs/` | 归档区（`lldb和gdb快速使用.md` 调试速查、`小记.md` 随笔、`assets/` 历史截图） |
+| `docs/` | 归档区：`lldb和gdb快速使用.md` 调试速查、`小记.md` 随笔、历史截图，以及配置改造记录（`待改清单.md`、`方案讨论-C2-C3-B8.md`、`方案-换flash与多光标.md`） |
 
 ---
 
@@ -80,7 +81,7 @@
    scoop install openjdk   # 来自 java bucket（jdtls 需要 JDK）
    ```
 
-   > 说明：`mingw` 提供 gcc/g++/gdb；`llvm` 提供 clang-format；`tree-sitter`、`nodejs` 为可选（部分解析器从语法生成时需要）。
+   > 说明：`mingw` 提供 gcc/g++/gdb；`llvm` 提供 clang-format；`tree-sitter` 是 **nvim-treesitter main 分支的必需依赖**（需 ≥ 0.26.1，scoop 装的是 0.27.x）；`nodejs` 可选。
 
 6. Python 的 pip 包（LSP 集成、格式化、调试所需）：
 
@@ -212,7 +213,7 @@
 - **插件克隆失败**：GitHub 网络问题，用 fastgithub/代理，然后 `:Lazy sync` 重试；
 - **剪贴板**：配置不再启动报警；未装 `win32yank` 时 Neovim 会回退到 `clip` + `powershell`（可用但每次粘贴会起 powershell，较慢），建议 `scoop install win32yank`；
 - **`clangd` 报找不到头文件**：小项目根目录放一个 `.clangd` 文件（示例见仓库，内容为 `-Iinclude -I../include -std=c++20`）；CMake 项目会自动生成 compile_commands；
-- **`:TSUpdate`/`:TSUpdateSync` 报 Invalid switch**：已在配置内修复（shellslash），升级配置即可；
+- **treesitter 解析器**：main 分支用 `tree-sitter` CLI 编译，升级插件后需要 `:TSUpdate` 同步版本（lazy 的 `build` 会自动执行）；新增语言改 `nvim/lua/plugin/nvim-treesitter.lua` 里的 `ensure` 列表；
 - **环境问题排查**：nvim 内 `:checkhealth`。
 
 ---
@@ -252,3 +253,6 @@
 - hop → flash.nvim（`f`/`t` 原生，`,w` 词首跳转）
 - 终端目录跟随当前文件；Mason `ensure_installed` 首次启动自动安装缺失服务端（含 `asm_lsp`）
 - 清理：删掉 249MB 的 `lsp.log` 与各插件残留；catppuccin 插件目录/锁文件改名为 `catppuccin`
+- nvim-treesitter 迁移到 `main` 分支（2.0 重写版）：高亮/折叠/缩进改用 Neovim 原生 API，17 个 parser 装到 `nvim-data/site`；增量选择 `<CR>` → `<C-space>`（flash）
+- 清理配置里的注释代码与冗余注释（不影响功能）；清理 `nvim-data` 日志、残留 swap、旧插件缓存与 jdtls 工作区（约 133MB）
+- 方案/改造文档移入 `docs/`

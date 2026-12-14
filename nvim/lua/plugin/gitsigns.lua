@@ -13,9 +13,7 @@ gitsigns.setup({
         topdelete = { text = "D‾" },
         changedelete = { text = "D~" },
     },
-    -- 显示图标
     signcolumn = false, -- git 符号不显示（signcolumn 已设为 number，行号位留给错误图标）
-    -- 行数高亮
     numhl = true, -- 改动的行号变黄，用颜色表达 git 信息
     linehl = false, -- Toggle with `:Gitsigns toggle_linehl`
     word_diff = true, -- Toggle with `:Gitsigns toggle_word_diff`
@@ -36,7 +34,6 @@ gitsigns.setup({
     status_formatter = nil, -- Use default
     max_file_length = 40000,
     preview_config = {
-        -- Options passed to nvim_open_win
         border = "single",
         style = "minimal",
         relative = "cursor",

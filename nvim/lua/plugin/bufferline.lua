@@ -3,11 +3,9 @@ if not bufferline then
     return
 end
 
--- bfferline 配置
 -- https://github.com/akinsho/bufferline.nvim#configuration
 bufferline.setup({
     options = {
-        -- always_show_bufferline = false,
         numbers = "ordinal",
 
         -- 关闭 Tab 的命令
@@ -29,9 +27,8 @@ bufferline.setup({
                 text_align = "left",
             },
         },
-        -- 使用 nvim 内置 LSP  后续课程会配置
+        -- 使用 nvim 内置 LSP 诊断
         diagnostics = "nvim_lsp",
-        -- 可选，显示 LSP 报错图标
         ---@diagnostic disable-next-line: unused-local
         diagnostics_indicator = function(count, level, diagnostics_dict, context)
             local s = " "

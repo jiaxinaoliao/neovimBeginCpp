@@ -1,11 +1,3 @@
--- Modes
---   normal_mode = "n",
---   insert_mode = "i",
---   visual_mode = "v",
---   visual_block_mode = "x",
---   term_mode = "t",
---   command_mode = "c",
-
 -- leader key 为,
 vim.g.mapleader = ","
 vim.g.maplocalleader = ","
@@ -15,7 +7,6 @@ local opt = {
     silent = true,
 }
 
--- 本地变量
 local map = vim.api.nvim_set_keymap
 
 -- $跳到行尾不带空格 (交换$ 和 g_)
@@ -52,7 +43,7 @@ map("v", "K", ":move '<-2<CR>gv=gv", opt)
 -- 在visual mode 里粘贴不要复制
 map("v", "p", '"_dP', opt)
 
--- 保存（w 保持原生词移动；HopWord 在 <leader>w）
+-- 保存（w 保持原生词移动；跳词在 <leader>w）
 map("n", "<leader>s", "<cmd>w<CR>", opt)
 -- 退出
 map("n", "<leader>q", "<cmd>q<CR>", opt)
@@ -124,7 +115,7 @@ map("n", "tbc", "<cmd>tabclose<CR>", opt)
 -- treesitter 折叠（挪到 <leader>z 前缀，恢复 zz 居中与 Z 的原生用法）
 map("n", "<leader>zc", ":foldclose<CR>", opt)
 map("n", "<leader>zo", ":foldopen<CR>", opt)
--- 跳转类快捷键见 plugin/hop.lua（HopWord = <leader>w）
+-- 跳词：<leader>w（flash）；f/F/t/T 保持原生
 -- nvim-tree
 map("n", "<A-m>", ":NvimTreeToggle<CR>", opt)
 -- 左右Tab切换
