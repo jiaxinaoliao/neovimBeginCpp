@@ -135,6 +135,9 @@ map("n", "<leader>xp", ":BufferLinePickClose<CR>", opt)
 -- 翻译
 map("n", "<leader>fy", ":Translate<CR>", opt)
 
+-- 浮窗查看按键说明（q / <Esc> 关闭）
+map("n", "<leader>?", ":lua require('mapdoc').open()<CR>", opt)
+
 -- Telescope
 map("n", "<C-f>", ":Telescope find_files<CR>", opt)
 map("n", "<C-p>", ":Telescope live_grep<CR>", opt)

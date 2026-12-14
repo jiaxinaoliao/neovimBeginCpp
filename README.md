@@ -4,7 +4,7 @@
 >
 > 最新动态与细节说明见博客：<https://516518.xyz/2023/12/07/neovim%E5%BF%AB%E9%80%9F%E9%85%8D%E7%BD%AE/>
 >
-> **最后更新**：2026-12-14（`nvim/` 已与当前本机配置完全同步；键位变化见《个人按键说明.md》变更记录）
+> **最后更新**：2026-12-14（`nvim/` 已与当前本机配置完全同步；键位变化见 `nvim/doc/个人按键说明.md` 变更记录）
 
 ## 环境能力一览
 
@@ -26,7 +26,7 @@
 | 目录 / 文件 | 用途 |
 |---|---|
 | `nvim/` | Neovim 配置（本仓库核心，安装指南见下文） |
-| `个人按键说明.md` | 完整按键速查表 |
+| `nvim/doc/个人按键说明.md` | 完整按键速查表（nvim 内按 `,?` 浮窗查看） |
 | `字体/` | Nerd Font 字体文件（推荐 ComicShannsMono） |
 | `wt+pwsh配置文件/` | Windows Terminal / PowerShell / starship / lazygit / leetgo 配置模板 |
 | `小工具/` | 配套小工具（codesnap、lolcat 等，说明见 `小工具/README.md`） |
@@ -184,13 +184,13 @@
 ### 3.3 常用键位与 AI
 
 - `Space` 弹出 which-key 中文菜单（文件树、Telescope、LSP、Trouble、Diffview 等分组）；
-- `,` 是 leader 键：`,s` 保存、`,w` flash 跳词、`,ld` 跳定义、`,lf` LSP 格式化、`,zc`/`,zo` 折叠（LSP 键位见《个人按键说明.md》2.7）；
+- `,` 是 leader 键：`,s` 保存、`,w` flash 跳词、`,ld` 跳定义、`,lf` LSP 格式化、`,zc`/`,zo` 折叠；`,?` 浮窗查看完整按键说明（LSP 键位见 `nvim/doc/个人按键说明.md` 2.7）；
 - `Ctrl+s` = 保存 + 格式化（外部 formatter 优先，缺工具回落 LSP）；
 - 多光标：光标放在词上按 `Ctrl+n`，再 `n`/`q` 增减，`I`/`A`/`c` 编辑，`Esc` 退出；
 - 十六进制查看：`Space+x`（HexToggle）；
 - **AI 补全**（DeepSeek）：`Alt+l` 接受整段、`Alt+a` 接受单行、`Alt+[`/`Alt+]` 上/下一个建议、`Alt+e` 取消；
 - **AI 对话**：`Space+i` 打开对话窗口（回复区 Markdown 渲染，`Ctrl+s` 发送）；
-- 完整键位见仓库根目录 **个人按键说明.md**。
+- 完整键位见 **`nvim/doc/个人按键说明.md`**，或在 nvim 里按 `,?` 浮窗查看。
 
 ---
 
@@ -237,7 +237,7 @@
 
 ## 附：参考资料
 
-- 完整按键说明：[个人按键说明.md](./个人按键说明.md)
+- 完整按键说明：[nvim/doc/个人按键说明.md](./nvim/doc/个人按键说明.md)
 - 博客教程：<https://516518.xyz/2023/12/07/neovim%E5%BF%AB%E9%80%9F%E9%85%8D%E7%BD%AE/>
 - Vim 入门：[精通 VIM，此文就够了 - 知乎](https://zhuanlan.zhihu.com/p/68111471)
 
@@ -256,3 +256,4 @@
 - nvim-treesitter 迁移到 `main` 分支（2.0 重写版）：高亮/折叠/缩进改用 Neovim 原生 API，17 个 parser 装到 `nvim-data/site`；增量选择 `<CR>` → `<C-space>`（flash）
 - 清理配置里的注释代码与冗余注释（不影响功能）；清理 `nvim-data` 日志、残留 swap、旧插件缓存与 jdtls 工作区（约 133MB）
 - 方案/改造文档移入 `docs/`
+- 按键说明移入 `nvim/doc/`，新增 `,?` 浮窗查看（markdown 渲染、只读、`q`/`<Esc>` 关闭）
