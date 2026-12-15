@@ -4,7 +4,9 @@ local M = {}
 -- 保留空表只是为了不改动 make_server / jdtls 的结构。
 M.flags = {}
 
---- 通用服务端配置工厂：统一 capabilities/flags/on_attach。
+--- 通用服务端配置工厂：统一 capabilities/flags/settings。
+--- LSP 键位不放这里：各 server 的 on_attach 会覆盖 nvim-lspconfig 自带的 on_attach，
+--- 统一在 lsp/setup.lua 里通过全局 LspAttach 绑定（见 lsp/setup.lua 末尾）。
 --- 所有 server 都保留 LSP 格式化能力：
 ---   <C-s> = 外部工具优先 + LSP 兜底（见 lsp/formatter.lua），
 ---   ,lf   = 只走 LSP 格式化。两条路都能用。
@@ -16,9 +18,6 @@ function M.make_server(opts)
         capabilities = M.capabilities,
         flags = M.flags,
         settings = opts.settings or {},
-        on_attach = function(_, bufnr)
-            M.keyAttach(bufnr)
-        end,
     }
     if opts.extra then
         config = vim.tbl_extend("force", config, opts.extra)

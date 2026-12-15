@@ -4,13 +4,13 @@
 >
 > 最新动态与细节说明见博客：<https://516518.xyz/2023/12/07/neovim%E5%BF%AB%E9%80%9F%E9%85%8D%E7%BD%AE/>
 >
-> **最后更新**：2026-12-14（`nvim/` 已与当前本机配置完全同步；键位变化见 `nvim/doc/个人按键说明.md` 变更记录）
+> **最后更新**：2026-12-16（`nvim/` 已与当前本机配置完全同步；键位变化见 `nvim/doc/个人按键说明.md` 变更记录）
 
 ## 环境能力一览
 
 - **17 个 LSP 服务端**：clangd、pyright、lua_ls、jdtls、rust-analyzer、gopls、ts_ls、asm_lsp 等（补全、跳转、诊断、重命名、格式化全部启用）
 - **9 种语言一键编译运行**（按文件类型自动绑定 F4/F5/Ctrl+Alt+l）：C、C++、Python、Lua、Java、Go、Rust、C#、汇编（x86-64 GAS）
-- **调试**：nvim-dap + vscode-cpptools 适配器 + mingw gdb（首次按调试键自动加载）
+- **调试**：nvim-dap + vscode-cpptools / debugpy 适配器 + mingw gdb（适配器缺失时由 Mason 自动安装；首次按调试键自动加载）
 - **AI**：DeepSeek 行内补全（minuet-ai）+ AI 对话（codecompanion，`Space+i`）
 - **跳转**：flash.nvim（`,w` 词首标签跳转；`f`/`t` 保持 Neovim 原生）
 - **语法高亮 / 折叠 / 缩进**：nvim-treesitter main 分支（17 个 parser）+ Neovim 原生 API；增量选择 `<C-space>`（flash）
@@ -83,10 +83,10 @@
 
    > 说明：`mingw` 提供 gcc/g++/gdb；`llvm` 提供 clang-format；`tree-sitter` 是 **nvim-treesitter main 分支的必需依赖**（需 ≥ 0.26.1，scoop 装的是 0.27.x）；`nodejs` 可选。
 
-6. Python 的 pip 包（LSP 集成、格式化、调试所需）：
+6. Python 的 pip 包（LSP 集成、格式化所需；调试适配器 `debugpy` 由 Mason 自动安装）：
 
    ```powershell
-   python -m pip install pynvim black debugpy
+   python -m pip install pynvim black
    ```
 
 7. 系统 UTF-8（避免中文乱码）：设置 → 时间和语言 → 语言 → 管理语言设置 → 更改系统区域设置 → 勾选 **"Beta: 使用 Unicode UTF-8 提供全球语言支持"** → 重启电脑。
@@ -143,7 +143,7 @@
    jsonls, ts_ls, rust_analyzer, yamlls, marksman, jdtls, cmake, gopls, asm_lsp
    ```
 
-   调试适配器需在 `:Mason` 里手动装：`cpptools`（C/C++，配合 gdb）、`debugpy`（Python）。
+   调试适配器 `cpptools`（C/C++，配合 gdb）和 `debugpy`（Python）也会在首次启动时由配置自动补装；也可以在 `:Mason` 中手动安装或查看。
 
 6. 验证：`nvim` 打开一个 `.cpp` 文件，等 clangd 附着后应有补全与诊断；`:checkhealth` 检查环境。
 
@@ -166,9 +166,9 @@
 
 支持语言与命令：C/C++（g++/gcc，自动探测 `../include` 与 `./include`）、Python、Lua、Java（javac）、Go（go run/build）、Rust（rustc）、C#（dotnet run，需 .NET SDK）、汇编（gcc -x assembler）。
 
-### 3.2 调试（nvim-dap + gdb）
+### 3.2 调试（nvim-dap + gdb / debugpy）
 
-首次按以下任意键会自动加载调试模块；`cpptools` 适配器来自 mason，gdb 自动从 PATH 解析：
+首次按以下任意键会自动加载调试模块；C/C++ 使用 `cpptools` 适配器 + mingw gdb（gdb 自动从 PATH 解析），Python 使用 Mason 中的 `debugpy` 适配器：
 
 | 按键 | 功能 |
 |---|---|
@@ -179,7 +179,7 @@
 | `Shift+F12` | 查看表达式 |
 | `F10` | 重启调试 |
 
-> 调试时输入 gdb 命令需加前缀 `-exec`，如 `dap> -exec b hello.cpp:6`。
+> 调试时输入 gdb 命令需加前缀 `-exec`，如 `dap> -exec b hello.cpp:6`。Python 文件使用同一组 DAP 按键。
 
 ### 3.3 常用键位与 AI
 
@@ -244,6 +244,18 @@
 ---
 
 ## 更新记录
+
+### 2026-12-16
+
+- `nvim/` 与当前本机配置完全同步（71 个文件）；移除不再使用的 Lua DAP 配置 `nvim/lua/dap/nvim-dap/lua.lua`
+- LSP：键位改由全局 `LspAttach` 统一绑定，保留 server 默认 `on_attach`；主补全启用 lspkind；Lspsaga、Trouble v3、Telescope 诊断与 `vim.diagnostic.jump()` 命令适配新版插件
+- Mason：关闭 `automatic_enable`，只启用显式列出的 17 个服务端；`cpptools` / `debugpy` 缺失时自动安装
+- 状态栏移除 `lualine-lsp-progress`，改为仅保留模式、文件大小与自定义进度百分比的纯文字布局
+- 其他配置：gitsigns 增加 `cmd = "Gitsigns"` 懒加载入口；未使用配色改为按需加载；cmake-tools 的 `compile_commands.json` 改为复制到项目根；formatter 的 clang-format 路径按 shell 规则转义
+- 构建与 treesitter：C/C++ 构建命令仅在编译成功后运行/退出；treesitter 折叠与缩进只作用于对应窗口并检查 indents 查询；flash 承接 `<C-space>` 选段
+- 键位修复：`Shift+Alt+z` 在全局状态栏与隐藏间切换（3↔0）；`xc` 在最后一个窗口时不再报错；jdtls 修复 `java` 路径为空时的回退
+- P3 清理：移除无效/冗余 option，补充加载顺序与 lualine 内部 API 注释，nvim-tree git 状态父目录传播补丁做等价性能优化
+- `nvim/doc/个人按键说明.md` 更新至 v1.5
 
 ### 2026-12-14
 

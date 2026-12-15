@@ -6,6 +6,9 @@ mason.setup({
 })
 
 mason_lspconfig.setup({
+    -- 所有 server 都在下面用 vim.lsp.config + vim.lsp.enable 显式注册；
+    -- 关闭自动启用，避免 Mason 中其他已安装的 server（如 dockerls、tailwindcss）被隐式启用。
+    automatic_enable = false,
     ensure_installed = {
         "lua_ls",
         "clangd",
@@ -26,6 +29,27 @@ mason_lspconfig.setup({
         "asm_lsp",
     },
 })
+
+-- DAP 适配器依赖（cpptools / debugpy）不在 mason-lspconfig 的 ensure_installed 范围内，
+-- 这里补齐：已安装跳过，缺失时交给 Mason 异步安装，避免换机后 C++/Python 调试失效。
+local function ensure_mason_packages(packages)
+    local ok, registry = pcall(require, "mason-registry")
+    if not ok then
+        return
+    end
+    for _, name in ipairs(packages) do
+        if not registry.is_installed(name) then
+            local pkg_ok, package = pcall(registry.get_package, name)
+            if pkg_ok then
+                package:install()
+            else
+                vim.notify("无法找到 Mason 包：" .. name, vim.log.levels.WARN)
+            end
+        end
+    end
+end
+
+ensure_mason_packages({ "cpptools", "debugpy" })
 
 local servers = {
     asm_lsp = require("lsp.config.asm"),
@@ -50,9 +74,10 @@ local servers = {
 -- 旧写法是 require("lspconfig.configs." .. name) 再借 configs.__newindex 手写注册，
 -- 但 nvim-lspconfig 已把 lua/lspconfig/configs/ 标记为"将来删除"，升级后会全部失效。
 --
--- 语义不变：解析 vim.lsp.config[name] 时的合并顺序是
---   vim.lsp.config["*"] -> nvim-lspconfig 自带的 lsp/<name>.lua -> 本文件传入的 cfg，
--- 本地配置优先级最高，结果与旧的 lspconfig.setup(cfg) 一致。
+-- 合并顺序：vim.lsp.config["*"] -> nvim-lspconfig 自带的 lsp/<name>.lua -> 本文件传入的 cfg。
+-- capabilities/settings 等表会深度合并，但函数字段（如 on_attach/on_init）会整体覆盖；
+-- 因此 LSP 键位不写在各 server 的 on_attach 中，而是在下方统一用全局 LspAttach 绑定，
+-- 这样既能保留原键位，也不会丢掉 nvim-lspconfig 默认 on_attach 提供的缓冲命令。
 -- 注意：lsp/<name>.lua 由 runtimepath 提供，因此本文件必须在 nvim-lspconfig 已加载后执行；
 -- 目前它是启动即加载（lazy=false），如果以后改成懒加载，需要把这段注册挪到加载之后。
 local names = {}
@@ -79,3 +104,12 @@ end
 require("lsp.dedup")
 
 require("lsp.ui")
+
+-- 统一绑定 LSP 键位（原来由 common.make_server 的 on_attach 设置，会覆盖 server 默认 on_attach）。
+local lsp_keymap_group = vim.api.nvim_create_augroup("UserLspKeymaps", { clear = true })
+vim.api.nvim_create_autocmd("LspAttach", {
+    group = lsp_keymap_group,
+    callback = function(ev)
+        require("lsp.common-config").keyAttach(ev.buf)
+    end,
+})

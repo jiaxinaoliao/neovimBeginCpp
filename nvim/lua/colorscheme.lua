@@ -15,12 +15,10 @@ require("catppuccin").setup({
         cmp = true,
         gitsigns = true,
         nvimtree = true,
-        treesitter = true,
         telescope = { enabled = true },
         notify = true,
         mini = true,
         which_key = true,
-        Trans = true,
     },
 })
 

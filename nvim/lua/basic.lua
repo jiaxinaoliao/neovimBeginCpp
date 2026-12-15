@@ -1,4 +1,3 @@
-vim.g.encoding = "UTF-8"
 vim.o.fileencoding = "UTF-8"
 
 vim.o.scrolloff = 8
@@ -27,11 +26,9 @@ vim.opt.incsearch = true
 
 vim.opt.cmdheight = 0
 vim.opt.autoread = true
-vim.bo.autoread = true
 vim.wo.wrap = true
 -- 光标在行首/行尾时 <Left>/<Right> 可以跳到下一行
 vim.opt.whichwrap = "<,>,[,]"
-vim.opt.hidden = true
 vim.opt.mouse = "a"
 
 vim.opt.backup = false
@@ -52,7 +49,6 @@ vim.opt.splitright = true
 vim.opt.completeopt = "menu,menuone,noselect"
 vim.opt.termguicolors = true
 vim.opt.list = true
-vim.opt.wildmenu = true
 -- 不把消息写进 insert-completion 菜单
 vim.opt.shortmess = vim.o.shortmess .. "c"
 vim.opt.pumheight = 6

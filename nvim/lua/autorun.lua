@@ -28,8 +28,8 @@ local function register(ft, keys)
     vim.api.nvim_create_autocmd("FileType", {
         group = group,
         pattern = ft,
-        callback = function()
-            local buf = vim.api.nvim_get_current_buf()
+        callback = function(ev)
+            local buf = ev.buf
             local opts = { silent = true, noremap = true }
             for _, k in ipairs(keys) do
                 vim.api.nvim_buf_set_keymap(buf, "n", k[1], k[2], opts)
@@ -40,15 +40,15 @@ end
 
 -- C++
 do
-    local run_up = "g++ -I ../include/ *.cpp -o %:t:r.exe ; clear ; ./%:t:r.exe"
-    local run_here = "g++ -I ./include/ *.cpp -o %:t:r.exe ; clear ; ./%:t:r.exe"
-    local run_no = "g++ *.cpp -o %:t:r.exe ; clear ; ./%:t:r.exe"
-    local build_up = "g++ -I ../include/ *.cpp -o %:t:r.exe ; exit"
-    local build_here = "g++ -I ./include/ *.cpp -o %:t:r.exe ; exit"
-    local build_no = "g++ *.cpp -o %:t:r.exe ; exit"
-    local dbg_up = "g++ -g -I ../include/ *.cpp -o %:t:r.exe ; exit"
-    local dbg_here = "g++ -g -I ./include/ *.cpp -o %:t:r.exe ; exit"
-    local dbg_no = "g++ -g *.cpp -o %:t:r.exe ; exit"
+    local run_up = "g++ -I ../include/ *.cpp -o %:t:r.exe ; if ($LASTEXITCODE -eq 0) { clear ; ./%:t:r.exe }"
+    local run_here = "g++ -I ./include/ *.cpp -o %:t:r.exe ; if ($LASTEXITCODE -eq 0) { clear ; ./%:t:r.exe }"
+    local run_no = "g++ *.cpp -o %:t:r.exe ; if ($LASTEXITCODE -eq 0) { clear ; ./%:t:r.exe }"
+    local build_up = "g++ -I ../include/ *.cpp -o %:t:r.exe ; if ($LASTEXITCODE -eq 0) { exit }"
+    local build_here = "g++ -I ./include/ *.cpp -o %:t:r.exe ; if ($LASTEXITCODE -eq 0) { exit }"
+    local build_no = "g++ *.cpp -o %:t:r.exe ; if ($LASTEXITCODE -eq 0) { exit }"
+    local dbg_up = "g++ -g -I ../include/ *.cpp -o %:t:r.exe ; if ($LASTEXITCODE -eq 0) { exit }"
+    local dbg_here = "g++ -g -I ./include/ *.cpp -o %:t:r.exe ; if ($LASTEXITCODE -eq 0) { exit }"
+    local dbg_no = "g++ -g *.cpp -o %:t:r.exe ; if ($LASTEXITCODE -eq 0) { exit }"
 
     register("cpp", {
         { "<Ca-l>", term(branches(run_no, run_up, run_here)) },
@@ -74,15 +74,15 @@ end
 
 -- C
 do
-    local run_up = "gcc -I ../include/ *.c -o %:t:r.exe ; clear ; ./%:t:r.exe"
-    local run_here = "gcc -I ./include/ *.c -o %:t:r.exe ; clear ; ./%:t:r.exe"
-    local run_no = "gcc *.c -o %:t:r.exe ; clear ; ./%:t:r.exe"
-    local build_up = "gcc -I ../include/ *.c -o %:t:r.exe ; exit"
-    local build_here = "gcc -I ./include/ *.c -o %:t:r.exe ; exit"
-    local build_no = "gcc *.c -o %:t:r.exe ; exit"
-    local dbg_up = "gcc -g -I ../include/ *.c -o %:t:r.exe ; exit"
-    local dbg_here = "gcc -g -I ./include/ *.c -o %:t:r.exe ; exit"
-    local dbg_no = "gcc -g *.c -o %:t:r.exe ; exit"
+    local run_up = "gcc -I ../include/ *.c -o %:t:r.exe ; if ($LASTEXITCODE -eq 0) { clear ; ./%:t:r.exe }"
+    local run_here = "gcc -I ./include/ *.c -o %:t:r.exe ; if ($LASTEXITCODE -eq 0) { clear ; ./%:t:r.exe }"
+    local run_no = "gcc *.c -o %:t:r.exe ; if ($LASTEXITCODE -eq 0) { clear ; ./%:t:r.exe }"
+    local build_up = "gcc -I ../include/ *.c -o %:t:r.exe ; if ($LASTEXITCODE -eq 0) { exit }"
+    local build_here = "gcc -I ./include/ *.c -o %:t:r.exe ; if ($LASTEXITCODE -eq 0) { exit }"
+    local build_no = "gcc *.c -o %:t:r.exe ; if ($LASTEXITCODE -eq 0) { exit }"
+    local dbg_up = "gcc -g -I ../include/ *.c -o %:t:r.exe ; if ($LASTEXITCODE -eq 0) { exit }"
+    local dbg_here = "gcc -g -I ./include/ *.c -o %:t:r.exe ; if ($LASTEXITCODE -eq 0) { exit }"
+    local dbg_no = "gcc -g *.c -o %:t:r.exe ; if ($LASTEXITCODE -eq 0) { exit }"
 
     register("c", {
         { "<Ca-l>", term(branches(run_no, run_up, run_here)) },

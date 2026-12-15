@@ -90,7 +90,7 @@ map("n", "<C-Up>", ":resize +5<CR>", opt)
 map("n", "s=", "<C-w>=", opt)
 -- tab 隐藏
 map("n", "<CA-z>", ":let &showtabline = (&showtabline == 2 ? 0 : 2)<CR>", opt)
-map("n", "<SA-z>", ":let &laststatus = (&laststatus == 2 ? 0 : 2)<CR>", opt)
+map("n", "<SA-z>", ":let &laststatus = (&laststatus == 3 ? 0 : 3)<CR>", opt)
 
 -- Terminal相关
 map("n", "stb", ":sp | terminal pwsh -nologo<CR>", opt)
@@ -123,7 +123,12 @@ map("n", "<A-h>", ":BufferLineCyclePrev<CR>", opt)
 map("n", "<A-l>", ":BufferLineCycleNext<CR>", opt)
 -- 关闭当前 buffer
 map("n", "xx", ":bdelete!<CR>", opt)
-map("n", "xc", "<cmd>bdelete!<CR><cmd>close<CR>", opt)
+vim.keymap.set("n", "xc", function()
+    vim.cmd("bdelete!")
+    if #vim.api.nvim_list_wins() > 1 then
+        vim.cmd("close")
+    end
+end, { silent = true })
 -- 关闭左/右侧标签页
 map("n", "<leader>xh", ":BufferLineCloseLeft<CR>", opt)
 map("n", "<leader>xl", ":BufferLineCloseRight<CR>", opt)

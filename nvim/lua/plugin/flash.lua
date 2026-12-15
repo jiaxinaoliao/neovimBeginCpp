@@ -5,9 +5,8 @@ if not flash_ok then
     return
 end
 
--- 方案 C：f / F / t / T 交给 flash（跳转时显示标签、可跨行），
--- ,w = 词首跳转（给所有单词开头打标签）。
--- 说明：flash 会自动跳过与 g:mapleader 相同的键，所以 leader "," 不会被它占用。
+-- 当前只启用两个入口：,w = 词首跳转（给所有单词开头打标签）；<C-space> = Treesitter 增量选择。
+-- f / F / t / T / ; 保持 Neovim 原生实现（char 模式 enabled = false）。
 flash.setup({
     modes = {
         -- / 搜索后的标签默认关闭；想开就把它改成 true（纯增益，不改原有键）
@@ -33,3 +32,13 @@ vim.keymap.set("n", "<leader>w", function()
         pattern = [[\<]], -- 所有单词开头打标签
     })
 end, { desc = "Flash 单词跳转" })
+
+-- 旧版 nvim-treesitter 的"增量选择"在 main 分支已移除，改用 flash.treesitter
+vim.keymap.set({ "n", "x", "o" }, "<C-space>", function()
+    flash.treesitter({
+        actions = {
+            ["<C-space>"] = "next",
+            ["<BS>"] = "prev",
+        },
+    })
+end, { desc = "Treesitter 增量选择（flash）" })

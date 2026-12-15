@@ -6,7 +6,10 @@ local jdtls_server_path = vim.fn.stdpath("data") .. path_sep .. "mason" .. path_
 local is_windows = vim.fn.has("win32") == 1
 local os_config = is_windows and "win" or "linux"
 
-local java_cmd = vim.fn.exepath("java") or "java"
+local java_cmd = vim.fn.exepath("java")
+if java_cmd == "" then
+    java_cmd = "java"
+end
 
 local launcher_pattern = jdtls_server_path .. path_sep .. "plugins" .. path_sep .. "org.eclipse.equinox.launcher_*.jar"
 
@@ -67,9 +70,6 @@ return {
     -- 会导致 jdtls 静默不启动。标记与回退逻辑与原来保持一致。
     root_dir = function(bufnr, on_dir)
         on_dir(vim.fs.root(bufnr, { "pom.xml", "build.gradle", ".git", "mvnw", "gradlew" }) or vim.fn.getcwd())
-    end,
-    on_attach = function(_, bufnr)
-        common.keyAttach(bufnr)
     end,
     settings = {
         java = {

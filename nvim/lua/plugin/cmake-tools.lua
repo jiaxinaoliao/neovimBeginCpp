@@ -19,9 +19,10 @@ require("cmake-tools").setup({
         return "out/${variant:buildType}"
     end,
     cmake_compile_commands_options = {
-        -- soft_link | copy | lsp | none
-        action = "soft_link",
-        target = vim.loop.cwd(),
+        -- copy | lsp | soft_link | none
+        -- Windows 未开开发者模式/无管理员权限时 soft_link 可能失败，copy 结果等价且更稳
+        action = "copy",
+        target = vim.uv.cwd,
     },
     cmake_kits_path = nil,
     cmake_variants_message = {

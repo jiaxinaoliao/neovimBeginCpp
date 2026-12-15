@@ -3,6 +3,31 @@ if not lualine then
     return
 end
 
+local function file_progress()
+    local cur = vim.fn.line(".")
+    local total = vim.fn.line("$")
+    local percent
+    if total <= 1 then
+        percent = 100
+    else
+        -- 把首行映射为 1%、末行映射为 100%，无论文件有多少行
+        percent = 1 + math.floor(((cur - 1) * 99) / (total - 1))
+    end
+    -- Lua 函数组件的返回值不会经过 lualine 的 % 转义，statusline 中需写成 %%
+    return percent .. "%%"
+end
+
+local function mode_progress_color()
+    -- 跟随当前模式的左侧模式块颜色：lualine 用 mode_suffix 选择 theme[mode].a；
+    -- 未单独配置的模式（如 terminal）回退到 normal.a。
+    -- 注意：get_mode_suffix() 是 lualine 的内部 API，不是公开稳定接口；
+    -- 当前已验证版本见 lazy-lock.json，升级 lualine 后需复查此函数。
+    local mode = require("lualine.highlight").get_mode_suffix():sub(2)
+    local theme = require("lualine").get_config().options.theme
+    local a = (theme[mode] or theme.normal).a
+    return { fg = a.fg, bg = a.bg or "NONE", gui = a.gui }
+end
+
 lualine.setup({
     options = {
         -- 全透明文字化状态栏：所有区块无背景，模式用文字颜色区分（catppuccin 原色）
@@ -58,40 +83,18 @@ lualine.setup({
                 right_padding = 2,
             },
         },
-        lualine_c = {
-            {
-                "lsp_progress",
-                spinner_symbols = { "󰇊", "󰇋", "󰇌", "󰇍", "󰇎", "󰇏" },
-            },
-        },
+        lualine_c = {},
         lualine_x = {
             "filesize",
-            "encoding",
-            {
-                "fileformat",
-                symbols = {
-                    unix = "LF",
-                    dos = "CRLF",
-                    mac = "CR",
-                },
-            },
-            "filetype",
         },
         lualine_y = {
             {
-                "progress", -- 右侧百分比（Top/75%），显式声明以便控制间距
+                file_progress,
                 right_padding = 1,
+                -- 与左侧当前模式块（lualine_a）保持相同的 fg/bg/gui
+                color = mode_progress_color,
             },
         },
-        lualine_z = {
-            {
-                "location",
-                left_padding = 0,
-                -- 默认 %3d:%-2d 右对齐会自带前导空格，改为紧凑格式
-                fmt = function()
-                    return string.format("%d:%d", vim.fn.line("."), vim.fn.charcol("."))
-                end,
-            },
-        },
+        lualine_z = {},
     },
 })

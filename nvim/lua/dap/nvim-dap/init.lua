@@ -130,5 +130,4 @@ end
 
 require("dap.nvim-dap.cpp")
 require("dap.nvim-dap.python")
-require("dap.nvim-dap.lua").setup()
 require("keybindings").mapDAP()

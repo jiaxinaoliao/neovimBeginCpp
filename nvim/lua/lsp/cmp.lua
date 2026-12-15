@@ -13,6 +13,8 @@ cmp.setup({
         { name = "nvim_lsp_signature_help" },
         { name = "vsnip" },
     }, { { name = "buffer" }, { name = "path" } }),
+    -- 代码补全菜单也使用 lspkind（图标 + 来源标记）；此前只作用于 : 命令行补全
+    formatting = require("lsp.ui").formatting,
 
     -- 快捷键设置
     mapping = require("keybindings").cmp(cmp),

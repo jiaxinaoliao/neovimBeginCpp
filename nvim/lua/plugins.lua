@@ -27,15 +27,11 @@ lazy.setup({
     spec = {
         ------------- 基础插件------------------
         "nvim-lua/plenary.nvim",
-        "rcarriga/nvim-notify",
-        "MunifTanjim/nui.nvim",
         {
             "folke/noice.nvim",
             event = "VeryLazy",
-            -- 显式声明依赖：noice 显示消息时会延迟 require nvim-notify / nui，
-            -- 之前只靠顶层 spec 的加载顺序"碰巧"就绪，属于隐式依赖。
-            -- 注意：依赖默认会跟随父插件懒加载，这里显式 lazy = false，
-            -- 保持和原来一致（两者本来就在启动时加载）。
+            -- nvim-notify / nui 只在这里声明一次（noice 显示消息时会延迟 require）。
+            -- 依赖默认会跟随父插件懒加载，这里显式 lazy = false，保持启动时加载。
             dependencies = {
                 { "rcarriga/nvim-notify", lazy = false },
                 { "MunifTanjim/nui.nvim", lazy = false },
@@ -52,10 +48,9 @@ lazy.setup({
             end,
         },
         "nvim-tree/nvim-web-devicons",
-        { "echasnovski/mini.icons", version = false },
+        { "echasnovski/mini.icons", version = false, opts = {} },
         "akinsho/bufferline.nvim",
         "nvim-lualine/lualine.nvim",
-        "arkav/lualine-lsp-progress",
         {
             "mg979/vim-visual-multi",
             event = "VeryLazy",
@@ -119,7 +114,6 @@ lazy.setup({
         {
             "olimorris/codecompanion.nvim",
             dependencies = {
-                "nvim-lua/plenary.nvim",
                 "nvim-neotest/nvim-nio",
             },
             cmd = { "CodeCompanion", "CodeCompanionChat", "CodeCompanionActions" },
@@ -147,9 +141,10 @@ lazy.setup({
         },
         "mhartington/formatter.nvim",
         --------------------- colorschemes --------------------
-        "ellisonleao/gruvbox.nvim",
-        "navarasu/onedark.nvim",
-        "Mofiqul/vscode.nvim",
+        -- 非当前主题按需加载（:colorscheme gruvbox 时由 lazy 自动载入）
+        { "ellisonleao/gruvbox.nvim", lazy = true },
+        { "navarasu/onedark.nvim", lazy = true },
+        { "Mofiqul/vscode.nvim", lazy = true },
         -- catppuccin（仓库名就叫 nvim，这里给个显式 name，lazy-lock 里就不会出现莫名其妙的 "nvim" 条目）
         { "catppuccin/nvim", name = "catppuccin" },
 
@@ -192,6 +187,9 @@ lazy.setup({
         {
             "lewis6991/gitsigns.nvim",
             event = { "BufReadPre", "BufNewFile" },
+            -- 同时提供 :Gitsigns 命令的懒加载入口，避免 Dashboard/空 buffer 下
+            -- which-key 的 Space+Tg / Space+gd 在插件加载前报 E492
+            cmd = "Gitsigns",
             config = function()
                 require("plugin.gitsigns")
             end,
@@ -199,12 +197,25 @@ lazy.setup({
         -- 诊断面板（Space+T* 触发）
         {
             "folke/trouble.nvim",
-            cmd = { "Trouble", "TroubleToggle", "TroubleRefresh" },
+            -- Trouble v3 已移除 document_diagnostics/workspace_diagnostics；
+            -- 用自定义 mode 保持原有命令和键位不变。
+            opts = {
+                modes = {
+                    document_diagnostics = {
+                        mode = "diagnostics",
+                        filter = { buf = 0 },
+                    },
+                    workspace_diagnostics = {
+                        mode = "diagnostics",
+                    },
+                },
+            },
+            cmd = "Trouble",
         },
         -- git diff 查看（Space+gf/gp 触发）
         {
             "sindrets/diffview.nvim",
-            cmd = { "DiffviewOpen", "DiffviewClose", "DiffviewToggle", "DiffviewFileHistory" },
+            cmd = { "DiffviewOpen", "DiffviewClose", "DiffviewFileHistory" },
         },
         ---------------------------dap调试--------------
         -- 懒加载：首次按调试键时加载，节省启动时间（其余加载项不动）

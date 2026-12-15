@@ -3,39 +3,16 @@ if not comment then
     return
 end
 
-local default_opts = {
-    padding = true,
-
-    sticky = true,
-
-    ignore = nil,
-
-    toggler = {
-        line = "gcc",
-        block = "gbb",
-    },
-
-    opleader = {
-        line = "gc",
-        block = "gb",
-    },
-
-    extra = {
-        above = "gcO",
-        below = "gco",
-        eol = "gcA",
-    },
-
+-- 只写与 Comment.nvim 默认值的差异，以及 keybindings/comment.lua 中的键位定义；
+-- padding/sticky/extra/pre_hook/post_hook 等保持插件默认值。
+-- 关闭 extra 快捷键（gcO/gco/gcA），只用 keybindings 里定义的基础快捷键。
+local plugin_keys = require("keybindings").comment
+comment.setup({
     mappings = {
         basic = true,
         extra = false,
         extended = false,
     },
-
-    pre_hook = nil,
-
-    post_hook = nil,
-}
-
--- 关闭了extra快捷键，只用keybindings里定义的基础快捷键
-comment.setup(vim.tbl_deep_extend("force", default_opts, require("keybindings").comment))
+    toggler = plugin_keys.toggler,
+    opleader = plugin_keys.opleader,
+})

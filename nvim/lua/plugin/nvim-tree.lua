@@ -6,7 +6,7 @@ end
 
 -- ═══ 猴子补丁：覆盖 nvim-tree 内部函数（升级 nvim-tree 后需要复查）══════════════
 -- 依赖：nvim-tree/lua/nvim-tree/git/utils.lua 的 project_files_to_project_dirs()
--- 已验证版本：lazy-lock 中 nvim-tree.lua @ 3f6d611（master）
+-- 已验证版本：lazy-lock.json 中 nvim-tree.lua @ 61f0f36（master）
 -- 作用：把文件级 git 状态向父目录 / 间接父目录传播，深层目录也能显示 git 标记
 -- 失效表现：不报错，只是深层、间接父目录的 git 标记消失（文件操作不受影响）
 -- 自查：:lua print(type(require("nvim-tree.git.utils").project_files_to_project_dirs))
@@ -37,14 +37,30 @@ do
                 end
             end
 
+            -- 性能：缓存父目录结果，且每个目录只向上走一次；
+            -- 结果与逐状态重复调用 fnamemodify 的旧实现一致。
+            local parent_cache = {}
+            local function parent_of(path)
+                local parent = parent_cache[path]
+                if parent == nil then
+                    parent = vim.fn.fnamemodify(path, ":h")
+                    parent_cache[path] = parent
+                end
+                return parent
+            end
+
             for dirname, statuses in pairs(project_dirs.direct) do
+                local ancestors = {}
+                local modified = dirname
+                local last
+                while modified ~= cwd and modified ~= "/" and modified ~= last do
+                    last = modified
+                    modified = parent_of(modified)
+                    ancestors[#ancestors + 1] = modified
+                end
                 for s in pairs(statuses) do
-                    local modified = dirname
-                    local last
-                    while modified ~= cwd and modified ~= "/" and modified ~= last do
-                        last = modified
-                        modified = vim.fn.fnamemodify(modified, ":h")
-                        nil_insert(project_dirs.indirect, modified, s)
+                    for _, ancestor in ipairs(ancestors) do
+                        nil_insert(project_dirs.indirect, ancestor, s)
                     end
                 end
             end
@@ -88,9 +104,9 @@ local function on_attach(bufnr)
     vim.keymap.set("n", "N", api.tree.change_root_to_parent, opts("上级目录"))
     vim.keymap.set("n", "a", api.fs.create, opts("新建"))
     vim.keymap.set("n", "bmv", api.marks.bulk.move, opts("批量移动书签"))
-    vim.keymap.set("n", "B", api.tree.toggle_no_buffer_filter, opts("切换无缓冲区过滤"))
+    vim.keymap.set("n", "B", api.filter.no_buffer.toggle, opts("切换无缓冲区过滤"))
     vim.keymap.set("n", "c", api.fs.copy.node, opts("复制"))
-    vim.keymap.set("n", "C", api.tree.toggle_git_clean_filter, opts("切换 git 干净过滤"))
+    vim.keymap.set("n", "C", api.filter.git.clean.toggle, opts("切换 git 干净过滤"))
     vim.keymap.set("n", "[c", api.node.navigate.git.prev, opts("上一个 git 变更"))
     vim.keymap.set("n", "]c", api.node.navigate.git.next, opts("下一个 git 变更"))
     vim.keymap.set("n", "d", api.fs.remove, opts("删除"))
@@ -99,12 +115,12 @@ local function on_attach(bufnr)
     vim.keymap.set("n", "e", api.fs.rename_basename, opts("重命名(仅文件名)"))
     vim.keymap.set("n", "]e", api.node.navigate.diagnostics.next, opts("下一个诊断"))
     vim.keymap.set("n", "[e", api.node.navigate.diagnostics.prev, opts("上一个诊断"))
-    vim.keymap.set("n", "F", api.live_filter.clear, opts("清除过滤"))
-    vim.keymap.set("n", "f", api.live_filter.start, opts("过滤"))
+    vim.keymap.set("n", "F", api.filter.live.clear, opts("清除过滤"))
+    vim.keymap.set("n", "f", api.filter.live.start, opts("过滤"))
     vim.keymap.set("n", "g?", api.tree.toggle_help, opts("帮助"))
     vim.keymap.set("n", "gy", api.fs.copy.absolute_path, opts("复制绝对路径"))
-    vim.keymap.set("n", "H", api.tree.toggle_hidden_filter, opts("切换隐藏文件"))
-    vim.keymap.set("n", "i", api.tree.toggle_gitignore_filter, opts("切换 gitignore"))
+    vim.keymap.set("n", "H", api.filter.dotfiles.toggle, opts("切换隐藏文件"))
+    vim.keymap.set("n", "i", api.filter.git.ignored.toggle, opts("切换 gitignore"))
     vim.keymap.set("n", "J", api.node.navigate.sibling.last, opts("最后一个同级"))
     vim.keymap.set("n", "K", api.node.navigate.sibling.first, opts("第一个同级"))
     vim.keymap.set("n", "m", api.marks.toggle, opts("书签"))
@@ -117,7 +133,7 @@ local function on_attach(bufnr)
     vim.keymap.set("n", "R", api.tree.reload, opts("刷新"))
     vim.keymap.set("n", "s", api.node.run.system, opts("系统打开"))
     vim.keymap.set("n", "S", api.tree.search_node, opts("搜索"))
-    vim.keymap.set("n", "U", api.tree.toggle_custom_filter, opts("切换隐藏过滤"))
+    vim.keymap.set("n", "U", api.filter.custom.toggle, opts("切换隐藏过滤"))
     vim.keymap.set("n", "W", api.tree.collapse_all, opts("折叠全部"))
     vim.keymap.set("n", "x", api.fs.cut, opts("剪切"))
     vim.keymap.set("n", "y", api.fs.copy.filename, opts("复制文件名"))
@@ -126,7 +142,6 @@ local function on_attach(bufnr)
     vim.keymap.set("n", "<2-RightMouse>", api.tree.change_root_to_node, opts("设为根目录"))
 end
 
-vim.opt.termguicolors = true
 vim.g.loaded_netrw = 1
 vim.g.loaded_netrwPlugin = 1
 

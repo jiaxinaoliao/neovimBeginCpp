@@ -3,6 +3,4 @@ if not surround then
     return
 end
 
-surround.setup({
-    mappings_style = "nvim-surround",
-})
+surround.setup({})

@@ -30,8 +30,18 @@ local ensure = {
     "bash",
 }
 
--- 异步补齐缺失的 parser（已安装的跳过；无网络时失败也不阻塞启动）
-pcall(ts.install, ensure)
+-- 异步补齐缺失的 parser（无网络时失败也不阻塞启动）。
+-- 仅在确有缺失时才调用 install：避免每次启动都触发 reload_parsers/TSUpdate 扫描。
+local installed = {}
+for _, parser in ipairs(ts.get_installed("parsers") or {}) do
+    installed[parser] = true
+end
+local missing = vim.tbl_filter(function(lang)
+    return not installed[lang]
+end, ensure)
+if #missing > 0 then
+    pcall(ts.install, missing)
+end
 
 -- 高亮 / 折叠 / 缩进（main 不再自动开启）
 local group = vim.api.nvim_create_augroup("TSStart", { clear = true })
@@ -45,27 +55,23 @@ vim.api.nvim_create_autocmd("FileType", {
         end
         pcall(vim.treesitter.start, ev.buf)
 
-        -- 折叠（Neovim 原生 foldexpr）
-        vim.wo[0][0].foldexpr = "v:lua.vim.treesitter.foldexpr()"
-        vim.wo[0][0].foldmethod = "expr"
-        vim.wo[0][0].foldlevel = 99
+        -- 折叠（Neovim 原生 foldexpr）；优先当前窗口，非当前 buffer 的事件则找显示它的窗口，
+        -- 避免把选项写到与 ev.buf 无关的当前窗口。
+        local win = vim.api.nvim_get_current_win()
+        if vim.api.nvim_win_get_buf(win) ~= ev.buf then
+            win = vim.fn.bufwinid(ev.buf)
+        end
+        if win ~= -1 then
+            vim.wo[win].foldexpr = "v:lua.vim.treesitter.foldexpr()"
+            vim.wo[win].foldmethod = "expr"
+            vim.wo[win].foldlevel = 99
+        end
 
-        -- 缩进（main 提供、实验性；沿用旧配置：c/cpp 不启用）
-        if ev.match ~= "c" and ev.match ~= "cpp" then
+        -- 缩进（main 提供、实验性；沿用旧配置：c/cpp 不启用；
+        -- 没有 indents 查询的语言不设置，否则 indentexpr 会返回 0）
+        local has_indent_query = vim.treesitter.query.get(lang, "indents") ~= nil
+        if ev.match ~= "c" and ev.match ~= "cpp" and has_indent_query then
             vim.bo[ev.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
         end
     end,
 })
-
--- 旧版的"增量选择"在 main 已移除，改用 flash.treesitter（flash 已安装）
-pcall(function()
-    local flash = require("flash")
-    vim.keymap.set({ "n", "x", "o" }, "<C-space>", function()
-        flash.treesitter({
-            actions = {
-                ["<C-space>"] = "next",
-                ["<BS>"] = "prev",
-            },
-        })
-    end, { desc = "Treesitter 增量选择（flash）" })
-end)

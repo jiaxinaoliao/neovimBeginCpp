@@ -2,7 +2,17 @@ local M = {}
 
 local formatter_ok, formatter = pcall(require, "formatter")
 if formatter_ok then
-    local clang_format_style = "file:" .. vim.fn.stdpath("config") .. "/.clang-format"
+    -- formatter.nvim 会把 exe/args 拼成一条 shell 命令执行，路径需按 shell 规则转义，
+    -- 否则配置目录含空格时 --style=file:<path> 会被拆成多个参数。
+    local function quote_shell_arg(value)
+        if vim.fn.has("win32") == 1 then
+            -- 配置启用了 shellslash = true，此时 vim.fn.shellescape 会给出 POSIX 单引号，
+            -- 但 formatter.nvim 最终是交给 cmd.exe 执行的，必须用双引号。
+            return '"' .. value .. '"'
+        end
+        return vim.fn.shellescape(value)
+    end
+    local clang_format_style = "file:" .. quote_shell_arg(vim.fn.stdpath("config") .. "/.clang-format")
 
     formatter.setup({
         filetype = {

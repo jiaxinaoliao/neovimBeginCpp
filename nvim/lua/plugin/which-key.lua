@@ -57,7 +57,7 @@ local specs = {
     { "<Space>Tg", "<cmd>Gitsigns setloclist<cr>", "打开变更列表" },
     { "<Space>Td", "<cmd>Trouble document_diagnostics<cr>", "文档诊断" },
     { "<Space>Tq", "<cmd>Trouble quickfix<cr>", "Quickfix 列表" },
-    { "<Space>Tt", "<cmd>Trouble<cr>", "开关诊断面板" },
+    { "<Space>Tt", "<cmd>Trouble diagnostics toggle<cr>", "开关诊断面板" },
     { "<Space>Tu", "<cmd>Trouble lsp_references<cr>", "符号引用" },
     { "<Space>Tw", "<cmd>Trouble workspace_diagnostics<cr>", "工作区诊断" },
 
@@ -77,7 +77,7 @@ local specs = {
     -- 调试 (DAP)
     { "<Space>dE", "<cmd>lua require'dapui'.eval(vim.fn.input '[Expression] > ')<cr>", "求值表达式" },
     { "<Space>dR", "<cmd>lua require'dap'.run_to_cursor()<cr>", "运行到光标" },
-    { "<Space>dT", "<cmd>lua require'dapui'.toggle('sidebar')<cr>", "开关调试侧栏" },
+    { "<Space>dT", "<cmd>lua require('dap'); require('dapui').toggle({ layout = 1 })<cr>", "开关调试侧栏" },
     { "<Space>dX", "<cmd>lua require'dap'.terminate()<cr>", "结束调试" },
     { "<Space>dp", "<cmd>lua require'dap'.pause()<cr>", "暂停" },
     { "<Space>dq", "<cmd>lua require'dap'.close()<cr>", "退出调试" },
@@ -118,16 +118,16 @@ local specs = {
     -- LSP
     { "<Space>lI", "<cmd>Mason<cr>", "LSP 安装器" },
     { "<Space>lS", "<cmd>Telescope lsp_dynamic_workspace_symbols<cr>", "工作区符号" },
-    { "<Space>ld", "<cmd>Telescope lsp_document_diagnostics<cr>", "文档诊断" },
+    { "<Space>ld", "<cmd>lua require('telescope.builtin').diagnostics({ bufnr = 0 })<cr>", "文档诊断" },
     { "<Space>lf", "<cmd>Format<cr>", "格式化" },
     { "<Space>li", "<cmd>LspInfo<cr>", "LSP 信息" },
-    { "<Space>lj", "<cmd>lua vim.diagnostic.goto_next()<CR>", "下一个诊断" },
-    { "<Space>lk", "<cmd>lua vim.diagnostic.goto_prev()<CR>", "上一个诊断" },
+    { "<Space>lj", "<cmd>lua vim.diagnostic.jump({ count = 1 })<CR>", "下一个诊断" },
+    { "<Space>lk", "<cmd>lua vim.diagnostic.jump({ count = -1 })<CR>", "上一个诊断" },
     { "<Space>ll", "<cmd>lua vim.lsp.buf.code_action()<cr>", "代码操作" },
     { "<Space>lq", "<cmd>lua vim.diagnostic.setloclist()<CR>", "Quickfix" },
     { "<Space>lr", "<cmd>lua vim.lsp.buf.rename()<cr>", "重命名" },
     { "<Space>ls", "<cmd>Telescope lsp_document_symbols<cr>", "文档符号" },
-    { "<Space>lw", "<cmd>Telescope lsp_workspace_diagnostics<cr>", "工作区诊断" },
+    { "<Space>lw", "<cmd>lua require('telescope.builtin').diagnostics({ workspace = true })<cr>", "工作区诊断" },
 
     { "<Space>r", "<cmd>Telescope oldfiles<cr>", "最近文件" },
     { "<Space>s", "<cmd>lua require('telescope.builtin').lsp_document_symbols()<cr>", "查找文档符号" },

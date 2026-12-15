@@ -4,7 +4,6 @@ if not transparent then
 end
 
 require("transparent").setup({
-    enable = true, -- 启用透明背景
     groups = { -- table: default groups
         "Normal",
         "NormalNC",
