@@ -30,6 +30,7 @@ dap.configurations.python = {
         type = "python", -- the type here established the link to the adapter definition: `dap.adapters.python`
         request = "launch",
         name = "Launch file",
+        console = "integratedTerminal", -- 在 dapui 右侧 Console 面板内运行，保留输入输出且不弹外部窗口
 
         -- Options below are for debugpy, see https://github.com/microsoft/debugpy/wiki/Debug-configuration-settings for supported options
 

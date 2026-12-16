@@ -4,13 +4,13 @@
 >
 > 最新动态与细节说明见博客：<https://516518.xyz/2023/12/07/neovim%E5%BF%AB%E9%80%9F%E9%85%8D%E7%BD%AE/>
 >
-> **最后更新**：2026-12-16（v1.6.0：`nvim/` 已与当前本机配置完全同步；键位变化见 `nvim/doc/个人按键说明.md` 变更记录）
+> **最后更新**：2026-12-16（v1.7.0：`nvim/` 已与当前本机配置完全同步；F5 支持 Ctrl+滚轮缩放、Python 调试改用 dapui 集成终端；键位变化见 `nvim/doc/个人按键说明.md` 变更记录）
 
 ## 环境能力一览
 
 - **17 个 LSP 服务端**：clangd、pyright、lua_ls、jdtls、rust-analyzer、gopls、ts_ls、asm_lsp 等（补全、跳转、诊断、重命名、格式化全部启用）
 - **9 种语言一键编译运行**（按文件类型自动绑定 F4/F5/Ctrl+Alt+l）：C、C++、Python、Lua、Java、Go、Rust、C#、汇编（x86-64 GAS）
-- **调试**：nvim-dap + vscode-cpptools / debugpy 适配器 + mingw gdb（适配器缺失时由 Mason 自动安装；首次按调试键自动加载）
+- **调试**：nvim-dap + vscode-cpptools / debugpy 适配器 + mingw gdb（适配器缺失时由 Mason 自动安装；首次按调试键自动加载）；Python 调试在 dapui 右侧 Console 集成终端中运行，支持输入输出
 - **AI**：DeepSeek 行内补全（minuet-ai）+ AI 对话（codecompanion，`Space+i`）
 - **跳转**：flash.nvim（`,w` 词首标签跳转；`f`/`t` 保持 Neovim 原生）
 - **语法高亮 / 折叠 / 缩进**：nvim-treesitter main 分支（17 个 parser）+ Neovim 原生 API；增量选择 `<C-space>`（flash）
@@ -157,7 +157,7 @@
 |---|---|
 | `F4` | 编译（C/C++/Java/Go/Rust/汇编） |
 | `Ctrl+F4` | 调试编译（加 `-g`，**仅 C/C++**） |
-| `F5` | 外部 pwsh 窗口编译运行（结束按任意键退出） |
+| `F5` | 外部 pwsh 窗口编译运行（结束按任意键退出，单独修饰键不会误关；支持 `Ctrl+滚轮` 缩放） |
 | `Ctrl+Alt+l` | 浮动终端编译运行 |
 | `Ctrl+Alt+a` | 新建源文件（提示输入文件名，**C/C++/Python**） |
 | `Ctrl+Alt+h` | 新建头文件（**仅 C/C++**，自动放入 include 目录） |
@@ -179,7 +179,7 @@
 | `Shift+F12` | 查看表达式 |
 | `F10` | 重启调试 |
 
-> 调试时输入 gdb 命令需加前缀 `-exec`，如 `dap> -exec b hello.cpp:6`。Python 文件使用同一组 DAP 按键。
+> 调试时输入 gdb 命令需加前缀 `-exec`，如 `dap> -exec b hello.cpp:6`。Python 文件使用同一组 DAP 按键；Python 调试使用集成终端，在 dapui 右侧 Console 面板中完成输出与 `input()` 输入，不额外弹出窗口。
 
 ### 3.3 常用键位与 AI
 
@@ -244,6 +244,13 @@
 ---
 
 ## 更新记录
+
+### 2026-12-16（v1.7）
+
+- 同步本机配置：F5 外部 pwsh 窗口的退出等待忽略单独 Ctrl/Shift/Alt/Win，Ctrl+滚轮缩放时不会误退出
+- Python DAP 启用 `console = "integratedTerminal"`，在 dapui 右侧 Console 面板中运行调试程序，支持输入输出且不再弹出额外终端
+- noice 关闭 LSP 进度弹窗（pyright 分析完成提示不再弹出）
+- `nvim/doc/个人按键说明.md` 更新至 v1.7
 
 ### 2026-12-16
 

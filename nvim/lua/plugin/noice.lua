@@ -13,6 +13,8 @@ require("notify").setup({
 
 require("noice").setup({
     lsp = {
+        -- 关闭 LSP 进度弹窗：pyright 每次分析都会触发 ✔ 完成提示（右下角 mini 视图）
+        progress = { enabled = false },
         override = {
             ["vim.lsp.util.convert_input_to_markdown_lines"] = true,
             ["vim.lsp.util.stylize_markdown"] = true,

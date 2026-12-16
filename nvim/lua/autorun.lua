@@ -8,8 +8,8 @@ end
 
 -- 外部 pwsh 窗口命令包装（程序运行结束后按任意键关闭窗口）
 local function ext(cmd)
-    local pause =
-        " ; Write-Host '' ; Write-Host '按任意键退出...' -NoNewline ; $null = $Host.UI.RawUI.ReadKey('NoEcho,IncludeKeyDown')"
+    -- 等待真实按键再退出，忽略单独的 Ctrl/Shift/Alt/Win 修饰键，避免 Ctrl+滚轮缩放时窗口关闭
+    local pause = " ; Write-Host '' ; Write-Host '按任意键退出...' -NoNewline ; do { $k = $Host.UI.RawUI.ReadKey('NoEcho,IncludeKeyDown') } while ($k.VirtualKeyCode -in 16,17,18,91,92,160,161,162,163,164,165)"
     return '<ESC>:w<CR>:!start pwsh -nol -c "' .. cmd .. pause .. '"<CR>'
 end
 
