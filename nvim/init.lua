@@ -1,3 +1,7 @@
+-- 启动最早阶段禁用 netrw，避免 `nvim .` 时 netrw 抢在懒加载的 nvim-tree 之前接管目录
+vim.g.loaded_netrw = 1
+vim.g.loaded_netrwPlugin = 1
+
 -- 基础配置
 require("basic")
 -- 快捷键映射（同时设置 leader，必须在 plugins 之前执行）

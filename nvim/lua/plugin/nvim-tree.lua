@@ -142,9 +142,6 @@ local function on_attach(bufnr)
     vim.keymap.set("n", "<2-RightMouse>", api.tree.change_root_to_node, opts("设为根目录"))
 end
 
-vim.g.loaded_netrw = 1
-vim.g.loaded_netrwPlugin = 1
-
 nvim_tree.setup({
     on_attach = on_attach,
     experimental = {
